@@ -1,0 +1,49 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import './index.css';
+import { AuthProvider, useAuth } from './lib/auth';
+import { configurado } from './lib/supabase';
+import { Layout } from './components/Layout';
+import { Login } from './pages/Login';
+import { Inicio } from './pages/Inicio';
+import { Manutencao } from './pages/Manutencao';
+import { Conta } from './pages/Conta';
+
+function App() {
+  const { carregando, usuario } = useAuth();
+
+  if (!configurado) {
+    return (
+      <div className="mx-auto max-w-md p-6 text-slate-800">
+        <h1 className="mb-2 text-xl font-bold">Falta configurar o Supabase</h1>
+        <p>Cadastre VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY nas variáveis de ambiente da Vercel e publique de novo.</p>
+      </div>
+    );
+  }
+  if (carregando) {
+    return <div className="flex min-h-dvh items-center justify-center text-slate-500">Carregando…</div>;
+  }
+  if (!usuario) return <Login />;
+
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Inicio />} />
+        <Route path="manutencao" element={<Manutencao />} />
+        <Route path="conta" element={<Conta />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
+  );
+}
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <BrowserRouter>
+      <AuthProvider>
+        <App />
+      </AuthProvider>
+    </BrowserRouter>
+  </StrictMode>,
+);
