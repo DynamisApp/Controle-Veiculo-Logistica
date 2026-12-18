@@ -10,11 +10,11 @@ const abas = [
 
 export function Layout() {
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-slate-100">
+    <div className="mx-auto flex min-h-dvh max-w-md flex-col">
       <main className="flex-1 px-4 pb-28 pt-[max(1rem,env(safe-area-inset-top))]">
         <Outlet />
       </main>
-      <nav className="fixed inset-x-0 bottom-0 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)]">
+      <nav className="fixed inset-x-0 bottom-0 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-1px_0_#e5e5e5]">
         <div className="mx-auto grid max-w-md grid-cols-4">
           {abas.map(({ para, rotulo, Icone }) => (
             <NavLink
@@ -22,8 +22,8 @@ export function Layout() {
               to={para}
               end={para === '/'}
               className={({ isActive }) =>
-                `flex h-16 flex-col items-center justify-center gap-1 text-sm ${
-                  isActive ? 'font-semibold text-blue-900' : 'text-slate-500'
+                `flex h-16 flex-col items-center justify-center gap-1 border-t-[3px] text-xs ${
+                  isActive ? 'border-marca font-semibold text-marca' : 'border-transparent text-neutral-500'
                 }`
               }
             >
@@ -38,5 +38,5 @@ export function Layout() {
 }
 
 export function Cartao({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <section className={`rounded-2xl bg-white p-4 shadow-sm ${className}`}>{children}</section>;
+  return <section className={`rounded-lg bg-white p-4 shadow-sm ${className}`}>{children}</section>;
 }

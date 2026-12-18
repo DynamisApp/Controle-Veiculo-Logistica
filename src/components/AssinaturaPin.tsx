@@ -82,25 +82,25 @@ export function AssinaturaPin<T>({
     etapa === 'criar' ? 'Crie o PIN (4 Números)' : etapa === 'confirmar' ? 'Digite o PIN de Novo' : 'Digite o PIN';
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-slate-100">
+    <div className="fixed inset-0 z-50 flex flex-col bg-fundo">
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col overflow-y-auto px-5 pb-8 pt-[max(1rem,env(safe-area-inset-top))]">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="flex items-center gap-2 text-xl font-bold text-slate-900">
-            <ShieldCheck className="h-6 w-6 text-blue-900" /> {titulo}
+          <h2 className="flex items-center gap-2 text-xl font-bold text-tinta">
+            <ShieldCheck className="h-6 w-6 text-marca" /> {titulo}
           </h2>
-          <button onClick={onFechar} className="rounded-full p-2 active:bg-slate-200" aria-label="Fechar">
+          <button onClick={onFechar} className="rounded-full p-2 active:bg-neutral-200" aria-label="Fechar">
             <X className="h-6 w-6" />
           </button>
         </div>
 
         {entregarPara && (
-          <div className="mb-4 rounded-2xl bg-blue-900 p-4 text-white">
+          <div className="mb-4 rounded-lg border-l-8 border-cs-amarelo bg-marca p-4 text-white">
             <p className="text-sm opacity-80">Entregue o Aparelho Para</p>
             <p className="text-xl font-bold">{entregarPara}</p>
           </div>
         )}
 
-        {resumo && <div className="mb-4 rounded-2xl bg-white p-4 text-sm text-slate-700 shadow-sm">{resumo}</div>}
+        {resumo && <div className="mb-4 rounded-xl bg-white p-4 text-sm text-neutral-700 shadow-sm">{resumo}</div>}
 
         {etapa === 'matricula' ? (
           <form
@@ -115,7 +115,7 @@ export function AssinaturaPin<T>({
               setEtapa('pin');
             }}
           >
-            <label htmlFor="mat-assinatura" className="mb-2 font-medium text-slate-700">Matrícula de Quem Assina</label>
+            <label htmlFor="mat-assinatura" className="mb-2 font-medium text-neutral-700">Matrícula de Quem Assina</label>
             <input
               id="mat-assinatura"
               inputMode="numeric"
@@ -123,44 +123,44 @@ export function AssinaturaPin<T>({
               maxLength={6}
               value={matricula}
               onChange={(e) => setMatricula(e.target.value.replace(/\D/g, ''))}
-              className="h-16 rounded-2xl border-2 border-slate-300 bg-white text-center text-3xl tracking-[0.3em] outline-none focus:border-blue-800"
+              className="h-16 rounded-xl border-2 border-neutral-300 bg-white text-center text-3xl tracking-[0.3em] outline-none focus:border-marca"
             />
-            {erro && <p className="mt-3 rounded-xl bg-red-50 p-3 text-center text-red-700">{erro}</p>}
-            <button type="submit" className="mt-6 h-14 rounded-2xl bg-blue-900 text-lg font-semibold text-white">
+            {erro && <p className="mt-3 rounded-lg bg-red-50 p-3 text-center text-red-700">{erro}</p>}
+            <button type="submit" className="mt-6 h-14 rounded-xl bg-marca text-lg font-semibold text-white">
               Continuar
             </button>
           </form>
         ) : (
           <div className="flex flex-col">
             {termo && etapa === 'pin' && (
-              <label className="mb-4 flex gap-3 rounded-2xl bg-white p-4 text-sm text-slate-700 shadow-sm">
+              <label className="mb-4 flex gap-3 rounded-xl bg-white p-4 text-sm text-neutral-700 shadow-sm">
                 <input
                   type="checkbox"
                   checked={concordo}
                   onChange={(e) => setConcordo(e.target.checked)}
-                  className="mt-0.5 h-6 w-6 shrink-0 accent-blue-900"
+                  className="mt-0.5 h-6 w-6 shrink-0 accent-marca"
                 />
                 <span>
-                  <strong className="block text-slate-900">Li e Concordo</strong>
+                  <strong className="block text-tinta">Li e Concordo</strong>
                   {termo}
                 </span>
               </label>
             )}
-            <p className="mb-1 text-center text-lg font-semibold text-slate-900">{tituloPin}</p>
-            <p className="mb-4 text-center text-slate-500">
-              Matrícula <strong className="text-slate-800">{matricula}</strong>
+            <p className="mb-1 text-center text-lg font-semibold text-tinta">{tituloPin}</p>
+            <p className="mb-4 text-center text-neutral-500">
+              Matrícula <strong className="text-neutral-800">{matricula}</strong>
               {editavel && etapa === 'pin' && (
-                <button className="ml-2 text-blue-900 underline" onClick={() => { setEtapa('matricula'); setErro(''); }}>
+                <button className="ml-2 text-marca underline" onClick={() => { setEtapa('matricula'); setErro(''); }}>
                   Trocar
                 </button>
               )}
             </p>
-            {erro && <p className="mb-4 rounded-xl bg-red-50 p-3 text-center text-red-700">{erro}</p>}
+            {erro && <p className="mb-4 rounded-lg bg-red-50 p-3 text-center text-red-700">{erro}</p>}
             {!concordo && etapa === 'pin' && (
-              <p className="mb-4 text-center text-sm text-amber-700">Marque "Li e Concordo" para liberar o PIN.</p>
+              <p className="mb-4 text-center text-sm text-[#8a5a00]">Marque "Li e Concordo" para liberar o PIN.</p>
             )}
             <PinPad valor={pin} onChange={setPin} desabilitado={etapa === 'enviando' || (etapa === 'pin' && !concordo)} />
-            {etapa === 'enviando' && <p className="mt-4 text-center text-slate-500">Conferindo…</p>}
+            {etapa === 'enviando' && <p className="mt-4 text-center text-neutral-500">Conferindo…</p>}
           </div>
         )}
       </div>

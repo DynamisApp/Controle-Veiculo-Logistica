@@ -21,7 +21,7 @@ export function PinPad({ valor, onChange, tamanho = 4, desabilitado }: Props) {
         {Array.from({ length: tamanho }).map((_, i) => (
           <span
             key={i}
-            className={`h-4 w-4 rounded-full border-2 border-blue-900 ${i < valor.length ? 'bg-blue-900' : 'bg-transparent'}`}
+            className={`h-4 w-4 rounded-full border-2 border-marca ${i < valor.length ? 'bg-marca' : 'bg-transparent'}`}
           />
         ))}
       </div>
@@ -60,7 +60,7 @@ function BotaoTecla({
       aria-label={rotulo}
       disabled={desabilitado}
       onClick={onClick}
-      className="h-16 rounded-2xl bg-white text-2xl font-semibold text-slate-900 shadow-sm active:bg-blue-100 disabled:opacity-40"
+      className="h-16 rounded-xl bg-white text-2xl font-semibold text-tinta shadow-sm active:bg-neutral-200 disabled:opacity-40"
     >
       {children}
     </button>
