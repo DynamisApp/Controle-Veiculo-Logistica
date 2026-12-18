@@ -1,8 +1,9 @@
 import { NavLink, Outlet } from 'react-router';
-import { Home, User, Wrench } from 'lucide-react';
+import { ClipboardList, Home, User, Wrench } from 'lucide-react';
 
 const abas = [
   { para: '/', rotulo: 'Início', Icone: Home },
+  { para: '/saidas', rotulo: 'Saídas', Icone: ClipboardList },
   { para: '/manutencao', rotulo: 'Manutenção', Icone: Wrench },
   { para: '/conta', rotulo: 'Conta', Icone: User },
 ];
@@ -14,7 +15,7 @@ export function Layout() {
         <Outlet />
       </main>
       <nav className="fixed inset-x-0 bottom-0 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)]">
-        <div className="mx-auto grid max-w-md grid-cols-3">
+        <div className="mx-auto grid max-w-md grid-cols-4">
           {abas.map(({ para, rotulo, Icone }) => (
             <NavLink
               key={para}
