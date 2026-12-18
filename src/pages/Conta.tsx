@@ -4,6 +4,7 @@ import { useAuth, nomePerfil } from '../lib/auth';
 import { chamar } from '../lib/supabase';
 import { Cartao } from '../components/Layout';
 import { PinPad } from '../components/PinPad';
+import { LogoCosampa, SETOR, SISTEMA } from '../components/Marca';
 
 export function Conta() {
   const { usuario, sair } = useAuth();
@@ -32,13 +33,13 @@ export function Conta() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="pt-2 text-2xl font-bold text-slate-900">Conta</h1>
+      <h1 className="pt-2 text-2xl font-bold text-tinta">Conta</h1>
       <Cartao>
-        <p className="text-lg font-semibold text-slate-900">{usuario.nome}</p>
-        <p className="text-slate-600">Matrícula {usuario.matricula}</p>
+        <p className="text-lg font-semibold text-tinta">{usuario.nome}</p>
+        <p className="text-neutral-600">Matrícula {usuario.matricula}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {usuario.perfis.map((p) => (
-            <span key={p} className="rounded-full bg-blue-50 px-3 py-1 text-sm font-medium text-blue-900">
+            <span key={p} className="rounded-full bg-fundo px-3 py-1 text-sm font-medium text-marca">
               {nomePerfil[p]}
             </span>
           ))}
@@ -46,7 +47,7 @@ export function Conta() {
       </Cartao>
 
       {aviso && (
-        <p className={`rounded-xl p-3 text-center ${aviso.ok ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-700'}`}>
+        <p className={`rounded-lg p-3 text-center ${aviso.ok ? 'bg-cs-verde/15 text-cs-verde-escuro' : 'bg-red-50 text-red-700'}`}>
           {aviso.texto}
         </p>
       )}
@@ -57,26 +58,30 @@ export function Conta() {
             {trocando === 'atual' ? 'Digite seu PIN atual' : 'Digite o novo PIN'}
           </p>
           <PinPad valor={pin} onChange={digitar} />
-          <button onClick={() => { setTrocando(null); setPin(''); }} className="mt-4 w-full py-3 text-slate-600">
+          <button onClick={() => { setTrocando(null); setPin(''); }} className="mt-4 w-full py-3 text-neutral-600">
             Cancelar
           </button>
         </Cartao>
       ) : (
         <button
           onClick={() => { setAviso(null); setTrocando('atual'); }}
-          className="h-14 rounded-2xl bg-white font-semibold text-blue-900 shadow-sm"
+          className="h-14 rounded-xl bg-white font-semibold text-marca shadow-sm"
         >
-          Alterar meu PIN
+          Alterar Meu PIN
         </button>
       )}
 
       <button
         onClick={sair}
-        className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-white font-semibold text-red-700 shadow-sm"
+        className="flex h-14 items-center justify-center gap-2 rounded-xl bg-white font-semibold text-red-700 shadow-sm"
       >
         <LogOut className="h-5 w-5" /> Sair
       </button>
-      <p className="text-center text-xs text-slate-400">Controle Veiculo Logistica · versão 0.2 (Etapa 2)</p>
+      <div className="mt-4 flex flex-col items-center gap-2 text-center text-xs text-neutral-500">
+        <LogoCosampa />
+        <p className="uppercase tracking-[0.18em]">{SETOR}</p>
+        <p>{SISTEMA} · versão 0.3</p>
+      </div>
     </div>
   );
 }

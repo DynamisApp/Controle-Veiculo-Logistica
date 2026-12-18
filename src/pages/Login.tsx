@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { PinPad } from '../components/PinPad';
+import { CabecalhoMarca, FaixaValores } from '../components/Marca';
 import { useAuth } from '../lib/auth';
 
 type Etapa = 'matricula' | 'pin' | 'criar' | 'confirmar';
@@ -69,22 +70,17 @@ export function Login() {
   };
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col px-6 pb-8 pt-[max(2rem,env(safe-area-inset-top))]">
-      <div className="mb-8 flex items-center gap-3">
-        <img src="/icon-192.png" alt="" className="h-12 w-12 rounded-xl" />
-        <div>
-          <p className="text-lg font-bold leading-tight text-blue-900">Controle Veiculo Logistica</p>
-          <p className="text-sm text-slate-500">Saídas e manutenção do veículo</p>
-        </div>
-      </div>
+    <div className="flex min-h-dvh flex-col">
+    <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-6 pb-8 pt-[max(2.5rem,env(safe-area-inset-top))]">
+      <CabecalhoMarca />
 
       <div className="mb-6 flex items-center gap-2">
         {etapa !== 'matricula' && (
-          <button onClick={voltar} className="-ml-2 rounded-full p-2 active:bg-slate-200" aria-label="Voltar">
+          <button onClick={voltar} className="-ml-2 rounded-full p-2 active:bg-neutral-200" aria-label="Voltar">
             <ArrowLeft className="h-6 w-6" />
           </button>
         )}
-        <h1 className="text-2xl font-bold text-slate-900">{titulos[etapa]}</h1>
+        <h1 className="text-2xl font-bold text-tinta">{titulos[etapa]}</h1>
       </div>
 
       {etapa === 'matricula' ? (
@@ -100,7 +96,7 @@ export function Login() {
             }
           }}
         >
-          <label className="mb-2 text-base font-medium text-slate-700" htmlFor="matricula">
+          <label className="mb-2 text-base font-medium text-neutral-700" htmlFor="matricula">
             Matrícula
           </label>
           <input
@@ -111,27 +107,29 @@ export function Login() {
             maxLength={6}
             value={matricula}
             onChange={(e) => setMatricula(e.target.value.replace(/\D/g, ''))}
-            className="h-16 rounded-2xl border-2 border-slate-300 bg-white px-4 text-center text-3xl tracking-[0.3em] outline-none focus:border-blue-800"
+            className="h-16 rounded-xl border-2 border-neutral-300 bg-white px-4 text-center text-3xl tracking-[0.3em] outline-none focus:border-marca"
           />
-          {erro && <p className="mt-4 rounded-xl bg-red-50 p-3 text-center text-red-700">{erro}</p>}
+          {erro && <p className="mt-4 rounded-lg bg-red-50 p-3 text-center text-red-700">{erro}</p>}
           <button
             type="submit"
-            className="mt-auto h-14 rounded-2xl bg-blue-900 text-lg font-semibold text-white active:bg-blue-950"
+            className="mt-auto h-14 rounded-xl bg-marca text-lg font-semibold text-white active:bg-neutral-800"
           >
             Continuar
           </button>
         </form>
       ) : (
         <div className="flex flex-1 flex-col">
-          <p className="mb-6 text-center text-slate-600">
-            Matrícula <strong className="text-slate-900">{matricula}</strong>
+          <p className="mb-6 text-center text-neutral-600">
+            Matrícula <strong className="text-tinta">{matricula}</strong>
             {etapa === 'criar' && <><br />Escolha 4 números fáceis de lembrar.</>}
           </p>
-          {erro && <p className="mb-6 rounded-xl bg-red-50 p-3 text-center text-red-700">{erro}</p>}
+          {erro && <p className="mb-6 rounded-lg bg-red-50 p-3 text-center text-red-700">{erro}</p>}
           <PinPad valor={pin} onChange={setPin} desabilitado={enviando} />
-          {enviando && <p className="mt-6 text-center text-slate-500">Conferindo…</p>}
+          {enviando && <p className="mt-6 text-center text-neutral-500">Conferindo…</p>}
         </div>
       )}
+    </div>
+    <FaixaValores />
     </div>
   );
 }

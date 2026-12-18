@@ -13,7 +13,7 @@ import { AssinaturaPin } from '../components/AssinaturaPin';
 
 type Modo = null | 'autorizar_eu' | 'recusar_eu' | 'recusar_pin' | 'supervisor_aqui' | 'whatsapp' | 'cancelar';
 
-const botao = 'flex h-14 w-full items-center justify-center gap-2 rounded-2xl text-lg font-semibold';
+const botao = 'flex h-14 w-full items-center justify-center gap-2 rounded-xl text-lg font-semibold';
 
 export function Saida() {
   const { id } = useParams();
@@ -48,7 +48,7 @@ export function Saida() {
     };
   }, [id, carregar]);
 
-  if (!v) return <p className="pt-8 text-center text-slate-500">Carregando…</p>;
+  if (!v) return <p className="pt-8 text-center text-neutral-500">Carregando…</p>;
 
   const st = statusViagem[v.status];
   const aguardando = v.status === 'aguardando_autorizacao';
@@ -90,7 +90,7 @@ export function Saida() {
 
   const resumo = (
     <>
-      <p className="font-semibold text-slate-900">Saída Nº {v.numero} · {v.placa}</p>
+      <p className="font-semibold text-tinta">Saída Nº {v.numero} · {v.placa}</p>
       <p>Motorista: {v.motorista_nome} ({v.motorista_matricula})</p>
       <p>Destino: {v.destino}</p>
       <p>Motivo: {v.motivo}</p>
@@ -100,31 +100,31 @@ export function Saida() {
   return (
     <div className="flex flex-col gap-4 pb-4">
       <div className="flex items-center gap-2 pt-2">
-        <button onClick={() => navegar('/')} className="-ml-2 rounded-full p-2 active:bg-slate-200" aria-label="Voltar">
+        <button onClick={() => navegar('/')} className="-ml-2 rounded-full p-2 active:bg-neutral-200" aria-label="Voltar">
           <ArrowLeft className="h-6 w-6" />
         </button>
-        <h1 className="flex-1 text-2xl font-bold text-slate-900">Saída Nº {v.numero}</h1>
-        <span className={`rounded-full px-3 py-1 text-sm font-medium ${st.cor}`}>{st.rotulo}</span>
+        <h1 className="flex-1 whitespace-nowrap text-2xl font-bold text-tinta">Saída Nº {v.numero}</h1>
+        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${st.cor}`}>{st.rotulo}</span>
       </div>
 
       {aviso && (
-        <p className={`rounded-xl p-3 text-center ${aviso.ok ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-700'}`}>
+        <p className={`rounded-lg p-3 text-center ${aviso.ok ? 'bg-cs-verde/15 text-cs-verde-escuro' : 'bg-red-50 text-red-700'}`}>
           {aviso.texto}
         </p>
       )}
 
       <Cartao>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
-          <dt className="text-slate-500">Veículo</dt><dd className="font-medium">{v.veiculo} · {v.placa}</dd>
-          <dt className="text-slate-500">Motorista</dt><dd className="font-medium">{v.motorista_nome} ({v.motorista_matricula})</dd>
-          <dt className="text-slate-500">Destino</dt><dd>{v.destino}</dd>
-          <dt className="text-slate-500">Motivo</dt><dd>{v.motivo}</dd>
-          {v.previsao_retorno && (<><dt className="text-slate-500">Retorno</dt><dd>{dataHora(v.previsao_retorno)}</dd></>)}
+          <dt className="text-neutral-500">Veículo</dt><dd className="font-medium">{v.veiculo} · {v.placa}</dd>
+          <dt className="text-neutral-500">Motorista</dt><dd className="font-medium">{v.motorista_nome} ({v.motorista_matricula})</dd>
+          <dt className="text-neutral-500">Destino</dt><dd>{v.destino}</dd>
+          <dt className="text-neutral-500">Motivo</dt><dd>{v.motivo}</dd>
+          {v.previsao_retorno && (<><dt className="text-neutral-500">Retorno</dt><dd>{dataHora(v.previsao_retorno)}</dd></>)}
         </dl>
       </Cartao>
 
       <Cartao>
-        <p className="mb-3 font-semibold text-slate-900">Linha do Tempo</p>
+        <p className="mb-3 font-semibold text-tinta">Linha do Tempo</p>
         <ol className="flex flex-col gap-3 text-sm">
           <Passo feito titulo="Pedido Registrado" detalhe={`${v.criada_por_nome} · ${dataHora(v.criada_em)}`} />
           <Passo
@@ -145,7 +145,7 @@ export function Saida() {
 
       {aguardando && gestor && (
         <div className="grid grid-cols-2 gap-3">
-          <button onClick={() => setModo('autorizar_eu')} className={`${botao} bg-green-700 text-white`}>
+          <button onClick={() => setModo('autorizar_eu')} className={`${botao} bg-cs-verde-escuro text-white`}>
             <CheckCircle2 className="h-6 w-6" /> Autorizar
           </button>
           <button onClick={() => setModo('recusar_eu')} className={`${botao} bg-white text-red-700 shadow-sm`}>
@@ -156,42 +156,42 @@ export function Saida() {
 
       {aguardando && (
         <>
-          <button onClick={() => setModo('supervisor_aqui')} className={`${botao} bg-blue-900 text-white`}>
+          <button onClick={() => setModo('supervisor_aqui')} className={`${botao} bg-marca text-white`}>
             <UserCheck className="h-6 w-6" /> {gestor ? 'Outro Supervisor Está Aqui' : 'Supervisor Está Aqui'}
           </button>
-          <button onClick={() => setModo('whatsapp')} className={`${botao} bg-[#1fa855] text-white`}>
+          <button onClick={() => setModo('whatsapp')} className={`${botao} bg-cs-verde-escuro text-white`}>
             <MessageCircle className="h-6 w-6" /> {linkEnviado ? 'Enviar Novo Link' : 'Pedir Pelo WhatsApp'}
           </button>
         </>
       )}
 
       {v.status === 'autorizada' && (
-        <Cartao className="border-l-4 border-blue-700">
-          <p className="flex items-center gap-2 font-semibold text-slate-900"><KeyRound className="h-5 w-5" /> Pronta Para Retirada</p>
-          <p className="mt-1 text-sm text-slate-600">
+        <Cartao className="border-l-4 border-cs-azul">
+          <p className="flex items-center gap-2 font-semibold text-tinta"><KeyRound className="h-5 w-5" /> Pronta Para Retirada</p>
+          <p className="mt-1 text-sm text-neutral-600">
             A entrega da chave com checklist e assinatura do motorista chega na próxima etapa. Por enquanto, a autorização já fica registrada aqui.
           </p>
         </Cartao>
       )}
 
       {podeCancelar && (
-        <button onClick={() => setModo('cancelar')} className={`${botao} bg-white text-slate-700 shadow-sm`}>
+        <button onClick={() => setModo('cancelar')} className={`${botao} bg-white text-neutral-700 shadow-sm`}>
           <Ban className="h-5 w-5" /> {aguardando ? 'Cancelar Pedido' : 'Cancelar Saída'}
         </button>
       )}
 
       {modo === 'whatsapp' && (
         <Painel titulo="Pedir Autorização Pelo WhatsApp" onFechar={() => setModo(null)}>
-          <p className="mb-3 text-sm text-slate-600">Escolha quem vai autorizar. O WhatsApp abre com a mensagem e o link prontos.</p>
+          <p className="mb-3 text-sm text-neutral-600">Escolha quem vai autorizar. O WhatsApp abre com a mensagem e o link prontos.</p>
           <div className="flex flex-col gap-2">
             {autorizadores.map((p) => (
               <button
                 key={p.id} disabled={!p.telefone} onClick={() => enviarLink(p)}
-                className="flex items-center justify-between rounded-2xl border-2 border-slate-200 bg-white p-4 text-left active:bg-green-50 disabled:opacity-40"
+                className="flex items-center justify-between rounded-xl border-2 border-neutral-200 bg-white p-4 text-left active:bg-cs-verde/15 disabled:opacity-40"
               >
                 <span>
-                  <span className="block font-semibold text-slate-900">{p.nome}</span>
-                  <span className="text-sm text-slate-500">
+                  <span className="block font-semibold text-tinta">{p.nome}</span>
+                  <span className="text-sm text-neutral-500">
                     {p.perfis.filter((x) => x === 'gerente' || x === 'supervisor').map((x) => nomePerfil[x]).join(', ')}
                     {p.telefone ? ` · ${telefoneBonito(p.telefone)}` : ' · Sem WhatsApp Cadastrado'}
                   </span>
@@ -205,10 +205,10 @@ export function Saida() {
 
       {(modo === 'recusar_eu' || modo === 'cancelar') && (
         <Painel titulo={modo === 'cancelar' ? 'Cancelar' : 'Recusar Pedido'} onFechar={() => setModo(null)}>
-          <label htmlFor="motivo-enc" className="mb-2 block font-medium text-slate-700">Motivo</label>
+          <label htmlFor="motivo-enc" className="mb-2 block font-medium text-neutral-700">Motivo</label>
           <textarea
             id="motivo-enc" rows={3} value={motivo} onChange={(e) => setMotivo(e.target.value)}
-            className="w-full rounded-2xl border-2 border-slate-300 p-3 text-lg outline-none focus:border-blue-800"
+            className="w-full rounded-xl border-2 border-neutral-300 p-3 text-lg outline-none focus:border-marca"
           />
           <button
             disabled={motivo.trim().length < 3}
@@ -247,12 +247,12 @@ export function Saida() {
 function Passo({ feito, titulo, detalhe }: { feito: boolean; titulo: string; detalhe: string }) {
   return (
     <li className="flex gap-3">
-      <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${feito ? 'bg-green-600 text-white' : 'border-2 border-slate-300'}`}>
+      <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${feito ? 'bg-cs-verde-escuro text-white' : 'border-2 border-neutral-300'}`}>
         {feito && <ShieldCheck className="h-4 w-4" />}
       </span>
       <span>
-        <span className={`block font-medium ${feito ? 'text-slate-900' : 'text-slate-500'}`}>{titulo}</span>
-        <span className="text-slate-500">{detalhe}</span>
+        <span className={`block font-medium ${feito ? 'text-tinta' : 'text-neutral-500'}`}>{titulo}</span>
+        <span className="text-neutral-500">{detalhe}</span>
       </span>
     </li>
   );
@@ -262,12 +262,12 @@ function Painel({ titulo, children, onFechar }: { titulo: string; children: Reac
   return (
     <div className="fixed inset-0 z-40 flex items-end bg-black/40" onClick={onFechar}>
       <div
-        className="mx-auto w-full max-w-md rounded-t-3xl bg-slate-50 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+        className="mx-auto w-full max-w-md rounded-t-2xl bg-neutral-50 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-xl font-bold text-slate-900">{titulo}</h2>
-          <button onClick={onFechar} className="text-slate-500">Fechar</button>
+          <h2 className="text-xl font-bold text-tinta">{titulo}</h2>
+          <button onClick={onFechar} className="text-neutral-500">Fechar</button>
         </div>
         {children}
       </div>

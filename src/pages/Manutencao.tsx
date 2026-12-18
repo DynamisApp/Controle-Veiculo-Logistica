@@ -39,7 +39,7 @@ export function Manutencao() {
 
   return (
     <div className="flex flex-col gap-3">
-      <h1 className="pt-2 text-2xl font-bold text-slate-900">Manutenção</h1>
+      <h1 className="pt-2 text-2xl font-bold text-tinta">Manutenção</h1>
       {itens.map((i) => {
         const s = situacaoManutencao[i.situacao];
         const intervalo = [i.intervalo_km && km(i.intervalo_km), i.intervalo_meses && `${i.intervalo_meses} meses`]
@@ -49,16 +49,16 @@ export function Manutencao() {
             <div className="flex items-start gap-3">
               <span className={`mt-1.5 h-4 w-4 shrink-0 rounded-full ${s.ponto}`} />
               <div className="flex-1">
-                <p className="font-semibold text-slate-900">{i.nome}</p>
-                {i.descricao && <p className="text-sm text-slate-500">{i.descricao}</p>}
+                <p className="font-semibold text-tinta">{i.nome}</p>
+                {i.descricao && <p className="text-sm text-neutral-500">{i.descricao}</p>}
                 <p className={`mt-1 font-medium ${s.cor}`}>
                   {i.situacao === 'sem_registro' ? s.rotulo : `${s.rotulo} · ${prazo(i.faltam_km, i.faltam_dias)}`}
                 </p>
                 <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
-                  <dt className="text-slate-500">Intervalo</dt><dd>{intervalo}</dd>
-                  <dt className="text-slate-500">Última vez</dt>
+                  <dt className="text-neutral-500">Intervalo</dt><dd>{intervalo}</dd>
+                  <dt className="text-neutral-500">Última vez</dt>
                   <dd>{i.ultima_data ? `${dataBr(i.ultima_data)}, ${km(i.ultima_km)}` : '—'}</dd>
-                  <dt className="text-slate-500">Próxima</dt>
+                  <dt className="text-neutral-500">Próxima</dt>
                   <dd>{[i.proximo_km && km(i.proximo_km), i.proxima_data && dataBr(i.proxima_data)].filter(Boolean).join(' ou ') || '—'}</dd>
                 </dl>
               </div>
@@ -66,7 +66,7 @@ export function Manutencao() {
           </Cartao>
         );
       })}
-      <p className="text-center text-sm text-slate-500">Registrar manutenção e editar intervalos chega na Etapa 5.</p>
+      <p className="text-center text-sm text-neutral-500">Registrar manutenção e editar intervalos chega na Etapa 5.</p>
     </div>
   );
 }

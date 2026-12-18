@@ -8,8 +8,8 @@ import { Cartao } from '../components/Layout';
 
 type Veiculo = { id: string; placa: string; marca: string; modelo: string; status: string; viagem_ativa_numero: number | null; manut_vencidas: number };
 
-const campo = 'h-14 w-full rounded-2xl border-2 border-slate-300 bg-white px-4 text-lg outline-none focus:border-blue-800';
-const rotulo = 'mb-1 mt-4 block font-medium text-slate-700';
+const campo = 'h-14 w-full rounded-xl border-2 border-neutral-300 bg-white px-4 text-lg outline-none focus:border-marca';
+const rotulo = 'mb-1 mt-4 block font-medium text-neutral-700';
 
 export function NovaSaida() {
   const { usuario } = useAuth();
@@ -95,12 +95,12 @@ export function NovaSaida() {
   return (
     <form onSubmit={salvar} className="flex flex-col pb-4">
       <div className="flex items-center gap-2 pt-2">
-        <button type="button" onClick={() => navegar(-1)} className="-ml-2 rounded-full p-2 active:bg-slate-200" aria-label="Voltar">
+        <button type="button" onClick={() => navegar(-1)} className="-ml-2 rounded-full p-2 active:bg-neutral-200" aria-label="Voltar">
           <ArrowLeft className="h-6 w-6" />
         </button>
-        <h1 className="text-2xl font-bold text-slate-900">Nova Saída</h1>
+        <h1 className="text-2xl font-bold text-tinta">Nova Saída</h1>
       </div>
-      <p className="mt-1 text-slate-600">
+      <p className="mt-1 text-neutral-600">
         {gestor ? 'A saída já nasce Autorizada por você.' : 'O pedido vai para um supervisor autorizar.'}
       </p>
 
@@ -115,7 +115,7 @@ export function NovaSaida() {
         ))}
       </select>
       {veiculo && Number(veiculo.manut_vencidas) > 0 && (
-        <p className="mt-2 flex items-center gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-800">
+        <p className="mt-2 flex items-center gap-2 rounded-lg bg-red-50 p-3 text-sm text-red-800">
           <AlertTriangle className="h-5 w-5 shrink-0" /> Este veículo tem manutenção vencida. A saída é permitida, mas avise a gestão.
         </p>
       )}
@@ -126,11 +126,11 @@ export function NovaSaida() {
         onChange={(e) => setMatricula(e.target.value.replace(/\D/g, ''))}
         className={`${campo} tracking-widest`} placeholder="Ex.: 1234"
       />
-      {motorista && <p className="mt-2 rounded-xl bg-green-50 p-3 font-medium text-green-800">{motorista.nome}</p>}
+      {motorista && <p className="mt-2 rounded-lg bg-cs-verde/15 p-3 font-medium text-cs-verde-escuro">{motorista.nome}</p>}
       {precisaCadastro && (
-        <Cartao className="mt-3 border-2 border-amber-300">
-          <p className="mb-2 flex items-center gap-2 font-semibold text-slate-900">
-            <UserPlus className="h-5 w-5 text-amber-600" /> Motorista Novo — Cadastro Rápido
+        <Cartao className="mt-3 border-2 border-cs-amarelo">
+          <p className="mb-2 flex items-center gap-2 font-semibold text-tinta">
+            <UserPlus className="h-5 w-5 text-cs-laranja" /> Motorista Novo — Cadastro Rápido
           </p>
           <input value={novoNome} onChange={(e) => setNovoNome(e.target.value)} placeholder="Nome Completo" className={`${campo} mb-2`} />
           <input value={novoTelefone} onChange={(e) => setNovoTelefone(e.target.value)} inputMode="tel" placeholder="WhatsApp (Opcional)" className={campo} />
@@ -148,11 +148,11 @@ export function NovaSaida() {
       <label className={rotulo} htmlFor="previsao">Previsão de Retorno (Opcional)</label>
       <input id="previsao" type="datetime-local" value={previsao} onChange={(e) => setPrevisao(e.target.value)} className={campo} />
 
-      {erro && <p className="mt-4 rounded-xl bg-red-50 p-3 text-center text-red-700">{erro}</p>}
+      {erro && <p className="mt-4 rounded-lg bg-red-50 p-3 text-center text-red-700">{erro}</p>}
 
       <button
         type="submit" disabled={enviando}
-        className="mt-6 h-14 rounded-2xl bg-blue-900 text-lg font-semibold text-white active:bg-blue-950 disabled:opacity-50"
+        className="mt-6 h-14 rounded-xl bg-marca text-lg font-semibold text-white active:bg-neutral-800 disabled:opacity-50"
       >
         {enviando ? 'Salvando…' : gestor ? 'Autorizar Saída' : 'Registrar Pedido'}
       </button>

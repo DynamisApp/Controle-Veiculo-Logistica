@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth, ehGestor } from '../lib/auth';
 import type { Viagem } from '../lib/saidas';
 import { Cartao } from '../components/Layout';
+import { LogoCosampa, SETOR } from '../components/Marca';
 import { dataHora, haQuanto, km, prazo, situacaoManutencao, statusViagem,
   type SituacaoManutencao, type StatusViagem } from '../lib/formato';
 
@@ -71,36 +72,43 @@ export function Inicio() {
 
   return (
     <div className="flex flex-col gap-4">
-      <header className="pt-2">
-        <p className="text-slate-500">Olá,</p>
-        <h1 className="text-2xl font-bold text-slate-900">{primeiroNome}</h1>
+      <header className="-mx-4 -mt-[max(1rem,env(safe-area-inset-top))] bg-marca px-6 pb-6 pt-[max(1.75rem,env(safe-area-inset-top))] text-white">
+        <LogoCosampa cor="branco" />
+        <p className="mt-3 text-xs uppercase tracking-[0.2em] text-neutral-400">{SETOR}</p>
+        <div className="mt-5 flex items-end justify-between">
+          <div>
+            <p className="text-neutral-400">Olá,</p>
+            <h1 className="text-2xl font-semibold">{primeiroNome}</h1>
+          </div>
+          <div className="pontilhado h-10 w-24 opacity-40 invert" aria-hidden="true" />
+        </div>
       </header>
 
-      {erro && <p className="rounded-xl bg-red-50 p-3 text-red-700">{erro}</p>}
+      {erro && <p className="rounded-lg bg-red-50 p-3 text-red-700">{erro}</p>}
 
       {pendentes.length > 0 && (
-        <Cartao className="border-l-4 border-purple-500">
-          <p className="mb-2 flex items-center gap-2 font-semibold text-slate-900">
-            <Clock className="h-5 w-5 text-purple-600" />
+        <Cartao className="border-l-4 border-cs-laranja">
+          <p className="mb-2 flex items-center gap-2 font-semibold text-tinta">
+            <Clock className="h-5 w-5 text-cs-laranja" />
             {ehGestor(usuario) ? 'Aguardando Sua Autorização' : 'Pedidos Aguardando Autorização'}
           </p>
           {pendentes.map((p) => (
-            <Link key={p.id} to={`/saida/${p.id}`} className="flex items-center gap-2 border-t border-slate-100 py-3 first:border-0">
+            <Link key={p.id} to={`/saida/${p.id}`} className="flex items-center gap-2 border-t border-neutral-100 py-3 first:border-0">
               <span className="flex-1">
                 <strong>Nº {p.numero}</strong> · {p.motorista_nome}
                 <br />
-                <span className="text-sm text-slate-500">{p.destino} · pedido por {p.criada_por_nome}</span>
+                <span className="text-sm text-neutral-500">{p.destino} · pedido por {p.criada_por_nome}</span>
               </span>
-              <ChevronRight className="h-5 w-5 text-slate-400" />
+              <ChevronRight className="h-5 w-5 text-neutral-400" />
             </Link>
           ))}
         </Cartao>
       )}
 
       {alertas.length > 0 && (
-        <Cartao className="border-l-4 border-amber-400">
-          <div className="mb-2 flex items-center gap-2 font-semibold text-slate-900">
-            <AlertTriangle className="h-5 w-5 text-amber-500" /> Manutenção
+        <Cartao className="border-l-4 border-cs-amarelo">
+          <div className="mb-2 flex items-center gap-2 font-semibold text-tinta">
+            <AlertTriangle className="h-5 w-5 text-cs-laranja" /> Manutenção
           </div>
           <ul className="flex flex-col gap-2">
             {alertas.map((a) => (
@@ -122,40 +130,40 @@ export function Inicio() {
         return (
           <Cartao key={v.id}>
             <div className="flex items-start gap-3">
-              <div className="rounded-xl bg-blue-50 p-3 text-blue-900">
+              <div className="rounded-lg bg-fundo p-3 text-marca">
                 <CarFront className="h-7 w-7" />
               </div>
               <div className="flex-1">
-                <p className="text-xl font-bold tracking-wide text-slate-900">{v.placa}</p>
-                <p className="text-slate-600">{v.marca} {v.modelo}</p>
+                <p className="text-xl font-bold tracking-wide text-tinta">{v.placa}</p>
+                <p className="text-neutral-600">{v.marca} {v.modelo}</p>
               </div>
-              <span className={`rounded-full px-3 py-1 text-sm font-medium ${st ? st.cor : 'bg-green-100 text-green-800'}`}>
+              <span className={`rounded-full px-3 py-1 text-xs font-semibold ${st ? st.cor : 'bg-cs-verde/25 text-cs-verde-escuro'}`}>
                 {st ? st.rotulo : v.status === 'manutencao' ? 'Na Oficina' : 'Disponível'}
               </span>
             </div>
             <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-              <div className="rounded-xl bg-slate-50 p-3">
-                <p className="text-slate-500">Hodômetro</p>
-                <p className="text-lg font-semibold text-slate-900">{km(v.km_atual)}</p>
-                <p className="text-slate-500">atualizado {haQuanto(v.km_atualizado_em)}</p>
+              <div className="rounded-lg bg-neutral-50 p-3">
+                <p className="text-neutral-500">Hodômetro</p>
+                <p className="text-lg font-semibold text-tinta">{km(v.km_atual)}</p>
+                <p className="text-neutral-500">atualizado {haQuanto(v.km_atualizado_em)}</p>
               </div>
-              <div className="rounded-xl bg-slate-50 p-3">
-                <p className="text-slate-500">Manutenção</p>
-                <p className="text-lg font-semibold text-slate-900">
+              <div className="rounded-lg bg-neutral-50 p-3">
+                <p className="text-neutral-500">Manutenção</p>
+                <p className="text-lg font-semibold text-tinta">
                   {Number(v.manut_vencidas) > 0 ? `${v.manut_vencidas} Vencida(s)`
                     : Number(v.manut_atencao) > 0 ? `${v.manut_atencao} Próxima(s)` : 'Em Dia'}
                 </p>
               </div>
             </div>
             {v.viagem_ativa_numero && (
-              <Link to={`/saida/${v.viagem_ativa_id}`} className="mt-3 flex items-center gap-2 rounded-xl bg-orange-50 p-3 text-sm text-slate-800">
+              <Link to={`/saida/${v.viagem_ativa_id}`} className="mt-3 flex items-center gap-2 rounded-lg bg-cs-turquesa/10 p-3 text-sm text-neutral-800">
                 <span className="flex-1">
                   Saída Nº {v.viagem_ativa_numero} · {v.motorista_nome}
                   <br />
                   {v.viagem_ativa_destino}
                   {v.viagem_ativa_saida_em && <> · Saiu {dataHora(v.viagem_ativa_saida_em)}</>}
                 </span>
-                <ChevronRight className="h-5 w-5 text-slate-400" />
+                <ChevronRight className="h-5 w-5 text-neutral-400" />
               </Link>
             )}
           </Cartao>
@@ -164,11 +172,11 @@ export function Inicio() {
 
       <Link
         to="/nova-saida"
-        className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-blue-900 text-lg font-semibold text-white active:bg-blue-950"
+        className="flex h-14 items-center justify-center gap-2 rounded-xl bg-marca text-lg font-semibold text-white active:bg-neutral-800"
       >
         <Plus className="h-6 w-6" /> Nova Saída
       </Link>
-      <p className="-mt-2 text-center text-sm text-slate-500">
+      <p className="-mt-2 text-center text-sm text-neutral-500">
         {ehGestor(usuario) ? 'A saída já nasce autorizada por você.' : 'O pedido vai para um supervisor autorizar.'}
       </p>
     </div>

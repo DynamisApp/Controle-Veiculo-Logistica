@@ -4,6 +4,7 @@ import { CheckCircle2, XCircle, AlertTriangle } from 'lucide-react';
 import { chamar, dispositivo } from '../lib/supabase';
 import { dataHora } from '../lib/formato';
 import { AssinaturaPin } from '../components/AssinaturaPin';
+import { CabecalhoMarca, FaixaValores } from '../components/Marca';
 
 type Pedido = {
   numero: number;
@@ -28,7 +29,7 @@ type Estado =
   | { tipo: 'pedido'; p: Pedido }
   | { tipo: 'feito'; decisao: 'autorizada' | 'recusada'; numero: number };
 
-const botao = 'flex h-14 w-full items-center justify-center gap-2 rounded-2xl text-lg font-semibold';
+const botao = 'flex h-14 w-full items-center justify-center gap-2 rounded-xl text-lg font-semibold';
 
 /** Página aberta pelo link do WhatsApp: não exige login, só matrícula + PIN de quem autoriza */
 export function Autorizar() {
@@ -50,53 +51,48 @@ export function Autorizar() {
     });
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-8 pt-[max(1.5rem,env(safe-area-inset-top))]">
-      <div className="mb-6 flex items-center gap-3">
-        <img src="/icon-192.png" alt="" className="h-11 w-11 rounded-xl" />
-        <div>
-          <p className="font-bold leading-tight text-blue-900">Controle Veiculo Logistica</p>
-          <p className="text-sm text-slate-500">Autorização de Saída</p>
-        </div>
-      </div>
+    <div className="flex min-h-dvh flex-col">
+    <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-5 pb-8 pt-[max(2rem,env(safe-area-inset-top))]">
+      <CabecalhoMarca subtitulo="Autorização de Saída" />
 
-      {estado.tipo === 'carregando' && <p className="text-center text-slate-500">Carregando o pedido…</p>}
+      {estado.tipo === 'carregando' && <p className="text-center text-neutral-500">Carregando o pedido…</p>}
 
       {estado.tipo === 'erro' && (
-        <div className="rounded-2xl bg-white p-6 text-center shadow-sm">
-          <AlertTriangle className="mx-auto mb-3 h-10 w-10 text-amber-500" />
-          <p className="text-lg font-semibold text-slate-900">{estado.mensagem}</p>
+        <div className="rounded-xl bg-white p-6 text-center shadow-sm">
+          <AlertTriangle className="mx-auto mb-3 h-10 w-10 text-cs-laranja" />
+          <p className="text-lg font-semibold text-tinta">{estado.mensagem}</p>
         </div>
       )}
 
       {estado.tipo === 'feito' && (
-        <div className="rounded-2xl bg-white p-6 text-center shadow-sm">
+        <div className="rounded-xl bg-white p-6 text-center shadow-sm">
           {estado.decisao === 'autorizada'
-            ? <CheckCircle2 className="mx-auto mb-3 h-14 w-14 text-green-600" />
+            ? <CheckCircle2 className="mx-auto mb-3 h-14 w-14 text-cs-verde-escuro" />
             : <XCircle className="mx-auto mb-3 h-14 w-14 text-red-600" />}
-          <p className="text-xl font-bold text-slate-900">
+          <p className="text-xl font-bold text-tinta">
             Saída Nº {estado.numero} {estado.decisao === 'autorizada' ? 'Autorizada' : 'Recusada'}
           </p>
-          <p className="mt-2 text-slate-600">O guardião da chave já vê a decisão no aplicativo. Pode fechar esta página.</p>
+          <p className="mt-2 text-neutral-600">O guardião da chave já vê a decisão no aplicativo. Pode fechar esta página.</p>
         </div>
       )}
 
       {estado.tipo === 'pedido' && (
         <>
-          <div className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm text-slate-500">Pedido de {estado.p.pedido_por} · {estado.p.pedido_em}</p>
-            <p className="mt-1 text-2xl font-bold text-slate-900">Saída Nº {estado.p.numero}</p>
+          <div className="rounded-xl bg-white p-5 shadow-sm">
+            <p className="text-sm text-neutral-500">Pedido de {estado.p.pedido_por} · {estado.p.pedido_em}</p>
+            <p className="mt-1 text-2xl font-bold text-tinta">Saída Nº {estado.p.numero}</p>
             <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
-              <dt className="text-slate-500">Veículo</dt><dd className="font-medium">{estado.p.veiculo} · {estado.p.placa}</dd>
-              <dt className="text-slate-500">Motorista</dt><dd className="font-medium">{estado.p.motorista} ({estado.p.motorista_matricula})</dd>
-              <dt className="text-slate-500">Destino</dt><dd>{estado.p.destino}</dd>
-              <dt className="text-slate-500">Motivo</dt><dd>{estado.p.motivo}</dd>
-              {estado.p.previsao_retorno && (<><dt className="text-slate-500">Retorno</dt><dd>{dataHora(estado.p.previsao_retorno)}</dd></>)}
+              <dt className="text-neutral-500">Veículo</dt><dd className="font-medium">{estado.p.veiculo} · {estado.p.placa}</dd>
+              <dt className="text-neutral-500">Motorista</dt><dd className="font-medium">{estado.p.motorista} ({estado.p.motorista_matricula})</dd>
+              <dt className="text-neutral-500">Destino</dt><dd>{estado.p.destino}</dd>
+              <dt className="text-neutral-500">Motivo</dt><dd>{estado.p.motivo}</dd>
+              {estado.p.previsao_retorno && (<><dt className="text-neutral-500">Retorno</dt><dd>{dataHora(estado.p.previsao_retorno)}</dd></>)}
             </dl>
-            <p className="mt-3 text-sm text-slate-500">Link válido até {estado.p.expira_hora}.</p>
+            <p className="mt-3 text-sm text-neutral-500">Link válido até {estado.p.expira_hora}.</p>
           </div>
 
           <div className="mt-6 flex flex-col gap-3">
-            <button onClick={() => setDecisao('autorizar')} className={`${botao} bg-green-700 text-white`}>
+            <button onClick={() => setDecisao('autorizar')} className={`${botao} bg-cs-verde-escuro text-white`}>
               <CheckCircle2 className="h-6 w-6" /> Autorizar
             </button>
             <button onClick={() => setDecisao('motivo')} className={`${botao} bg-white text-red-700 shadow-sm`}>
@@ -105,11 +101,11 @@ export function Autorizar() {
           </div>
 
           {decisao === 'motivo' && (
-            <div className="mt-4 rounded-2xl bg-white p-4 shadow-sm">
-              <label htmlFor="motivo" className="mb-2 block font-medium text-slate-700">Motivo da Recusa</label>
+            <div className="mt-4 rounded-xl bg-white p-4 shadow-sm">
+              <label htmlFor="motivo" className="mb-2 block font-medium text-neutral-700">Motivo da Recusa</label>
               <textarea
                 id="motivo" rows={3} value={motivo} onChange={(e) => setMotivo(e.target.value)}
-                className="w-full rounded-2xl border-2 border-slate-300 p-3 text-lg outline-none focus:border-blue-800"
+                className="w-full rounded-xl border-2 border-neutral-300 p-3 text-lg outline-none focus:border-marca"
               />
               <button
                 disabled={motivo.trim().length < 3} onClick={() => setDecisao('recusar')}
@@ -127,7 +123,7 @@ export function Autorizar() {
               editavel={!estado.p.signatario_matricula}
               resumo={
                 <>
-                  <p className="font-semibold text-slate-900">Saída Nº {estado.p.numero} · {estado.p.placa}</p>
+                  <p className="font-semibold text-tinta">Saída Nº {estado.p.numero} · {estado.p.placa}</p>
                   <p>{estado.p.motorista} → {estado.p.destino}</p>
                   {decisao === 'recusar' && <p className="mt-1 text-red-700">Motivo: {motivo}</p>}
                 </>
@@ -140,6 +136,8 @@ export function Autorizar() {
           )}
         </>
       )}
+    </div>
+    <FaixaValores />
     </div>
   );
 }
