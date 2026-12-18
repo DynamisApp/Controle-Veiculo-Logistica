@@ -95,10 +95,14 @@ export function useAuth() {
 export const nomePerfil: Record<Perfil, string> = {
   gerente: 'Gerente',
   supervisor: 'Supervisor',
-  guardiao: 'Guardião da chave',
+  guardiao: 'Guardião da Chave',
   motorista: 'Motorista',
 };
 
 export function ehGestor(u: Usuario | null) {
   return !!u && u.perfis.some((p) => p === 'gerente' || p === 'supervisor');
+}
+
+export function ehGerente(u: Usuario | null) {
+  return !!u && u.perfis.includes('gerente');
 }

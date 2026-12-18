@@ -7,9 +7,9 @@ export type StatusViagem =
   | 'cancelada';
 
 export const statusViagem: Record<StatusViagem, { rotulo: string; cor: string }> = {
-  aguardando_autorizacao: { rotulo: 'Aguardando autorização', cor: 'bg-purple-100 text-purple-800' },
+  aguardando_autorizacao: { rotulo: 'Aguardando Autorização', cor: 'bg-purple-100 text-purple-800' },
   autorizada: { rotulo: 'Autorizada', cor: 'bg-blue-100 text-blue-800' },
-  em_transito: { rotulo: 'Em trânsito', cor: 'bg-orange-100 text-orange-800' },
+  em_transito: { rotulo: 'Em Trânsito', cor: 'bg-orange-100 text-orange-800' },
   concluida: { rotulo: 'Concluída', cor: 'bg-slate-200 text-slate-700' },
   recusada: { rotulo: 'Recusada', cor: 'bg-red-100 text-red-800' },
   cancelada: { rotulo: 'Cancelada', cor: 'bg-red-100 text-red-800' },
@@ -18,10 +18,10 @@ export const statusViagem: Record<StatusViagem, { rotulo: string; cor: string }>
 export type SituacaoManutencao = 'ok' | 'atencao' | 'vencido' | 'sem_registro';
 
 export const situacaoManutencao: Record<SituacaoManutencao, { rotulo: string; cor: string; ponto: string }> = {
-  ok: { rotulo: 'Em dia', cor: 'text-green-800', ponto: 'bg-green-500' },
-  atencao: { rotulo: 'Próximo do vencimento', cor: 'text-amber-800', ponto: 'bg-amber-400' },
+  ok: { rotulo: 'Em Dia', cor: 'text-green-800', ponto: 'bg-green-500' },
+  atencao: { rotulo: 'Próximo do Vencimento', cor: 'text-amber-800', ponto: 'bg-amber-400' },
   vencido: { rotulo: 'Vencido', cor: 'text-red-800', ponto: 'bg-red-600' },
-  sem_registro: { rotulo: 'Sem registro da última vez', cor: 'text-slate-600', ponto: 'bg-slate-400' },
+  sem_registro: { rotulo: 'Sem Registro da Última Vez', cor: 'text-slate-600', ponto: 'bg-slate-400' },
 };
 
 export const km = (n: number | null | undefined) => (n == null ? '—' : `${n.toLocaleString('pt-BR')} km`);
