@@ -1,1 +1,47 @@
+@import "@fontsource/poppins/latin-400.css";
+@import "@fontsource/poppins/latin-500.css";
+@import "@fontsource/poppins/latin-600.css";
+@import "@fontsource/poppins/latin-700.css";
+@import "@fontsource/poppins/latin-400-italic.css";
+@import "@fontsource/poppins/latin-600-italic.css";
 @import "tailwindcss";
+
+/* Identidade visual Grupo Cosampa (Manual de Uso da Marca v1.0, 2024) */
+@theme {
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+
+  --color-marca: #000000;        /* cor principal: preto */
+  --color-tinta: #282829;        /* preto do logo, para textos */
+  --color-fundo: #ecedf4;        /* cinza-claro das peças oficiais */
+
+  /* cores de apoio */
+  --color-cs-verde: #5abd79;
+  --color-cs-vermelho: #ff5757;
+  --color-cs-laranja: #ff914d;
+  --color-cs-amarelo: #ffde59;
+  --color-cs-verde-escuro: #386231;
+  --color-cs-azul: #194784;
+  --color-cs-turquesa: #209ea8;
+  --color-cs-cinza: #a6a6a6;
+}
+
+body {
+  background: var(--color-fundo);
+  color: var(--color-tinta);
+}
+
+/* Faixa "Nossos Valores" dos timbrados */
+.faixa-valores {
+  height: 6px;
+  background: linear-gradient(
+    to right,
+    #209ea8 0 14.28%, #386231 0 28.56%, #194784 0 42.84%, #ff914d 0 57.12%,
+    #ffde59 0 71.4%, #5abd79 0 85.68%, #ff5757 0 100%
+  );
+}
+
+/* Pontilhado decorativo das peças da marca */
+.pontilhado {
+  background-image: radial-gradient(var(--color-marca) 1.5px, transparent 1.6px);
+  background-size: 12px 12px;
+}

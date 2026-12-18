@@ -20,7 +20,7 @@ function App() {
 
   if (!configurado) {
     return (
-      <div className="mx-auto max-w-md p-6 text-slate-800">
+      <div className="mx-auto max-w-md p-6 text-neutral-800">
         <h1 className="mb-2 text-xl font-bold">Falta configurar o Supabase</h1>
         <p>Cadastre VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY nas variáveis de ambiente da Vercel e publique de novo.</p>
       </div>
@@ -34,7 +34,7 @@ function App() {
     );
   }
   if (carregando) {
-    return <div className="flex min-h-dvh items-center justify-center text-slate-500">Carregando…</div>;
+    return <div className="flex min-h-dvh items-center justify-center text-neutral-500">Carregando…</div>;
   }
   if (!usuario) return <Login />;
 
