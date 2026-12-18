@@ -7,21 +7,21 @@ export type StatusViagem =
   | 'cancelada';
 
 export const statusViagem: Record<StatusViagem, { rotulo: string; cor: string }> = {
-  aguardando_autorizacao: { rotulo: 'Aguardando Autorização', cor: 'bg-purple-100 text-purple-800' },
-  autorizada: { rotulo: 'Autorizada', cor: 'bg-blue-100 text-blue-800' },
-  em_transito: { rotulo: 'Em Trânsito', cor: 'bg-orange-100 text-orange-800' },
-  concluida: { rotulo: 'Concluída', cor: 'bg-slate-200 text-slate-700' },
-  recusada: { rotulo: 'Recusada', cor: 'bg-red-100 text-red-800' },
-  cancelada: { rotulo: 'Cancelada', cor: 'bg-red-100 text-red-800' },
+  aguardando_autorizacao: { rotulo: 'Aguardando Autorização', cor: 'bg-cs-laranja/25 text-tinta' },
+  autorizada: { rotulo: 'Autorizada', cor: 'bg-cs-azul text-white' },
+  em_transito: { rotulo: 'Em Trânsito', cor: 'bg-cs-turquesa text-white' },
+  concluida: { rotulo: 'Concluída', cor: 'bg-neutral-200 text-neutral-700' },
+  recusada: { rotulo: 'Recusada', cor: 'bg-cs-vermelho/20 text-red-800' },
+  cancelada: { rotulo: 'Cancelada', cor: 'bg-cs-vermelho/20 text-red-800' },
 };
 
 export type SituacaoManutencao = 'ok' | 'atencao' | 'vencido' | 'sem_registro';
 
 export const situacaoManutencao: Record<SituacaoManutencao, { rotulo: string; cor: string; ponto: string }> = {
-  ok: { rotulo: 'Em Dia', cor: 'text-green-800', ponto: 'bg-green-500' },
-  atencao: { rotulo: 'Próximo do Vencimento', cor: 'text-amber-800', ponto: 'bg-amber-400' },
-  vencido: { rotulo: 'Vencido', cor: 'text-red-800', ponto: 'bg-red-600' },
-  sem_registro: { rotulo: 'Sem Registro da Última Vez', cor: 'text-slate-600', ponto: 'bg-slate-400' },
+  ok: { rotulo: 'Em Dia', cor: 'text-cs-verde-escuro', ponto: 'bg-cs-verde' },
+  atencao: { rotulo: 'Próximo do Vencimento', cor: 'text-[#8a5a00]', ponto: 'bg-cs-amarelo' },
+  vencido: { rotulo: 'Vencido', cor: 'text-red-700', ponto: 'bg-cs-vermelho' },
+  sem_registro: { rotulo: 'Sem Registro da Última Vez', cor: 'text-neutral-600', ponto: 'bg-cs-cinza' },
 };
 
 export const km = (n: number | null | undefined) => (n == null ? '—' : `${n.toLocaleString('pt-BR')} km`);
