@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router';
 import './index.css';
 import { AuthProvider, useAuth } from './lib/auth';
 import { configurado } from './lib/supabase';
@@ -9,9 +9,14 @@ import { Login } from './pages/Login';
 import { Inicio } from './pages/Inicio';
 import { Manutencao } from './pages/Manutencao';
 import { Conta } from './pages/Conta';
+import { NovaSaida } from './pages/NovaSaida';
+import { Saida } from './pages/Saida';
+import { Saidas } from './pages/Saidas';
+import { Autorizar } from './pages/Autorizar';
 
 function App() {
   const { carregando, usuario } = useAuth();
+  const location = useLocation();
 
   if (!configurado) {
     return (
@@ -19,6 +24,13 @@ function App() {
         <h1 className="mb-2 text-xl font-bold">Falta configurar o Supabase</h1>
         <p>Cadastre VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY nas variáveis de ambiente da Vercel e publique de novo.</p>
       </div>
+    );
+  }
+  if (location.pathname.startsWith('/autorizar/')) {
+    return (
+      <Routes>
+        <Route path="/autorizar/:token" element={<Autorizar />} />
+      </Routes>
     );
   }
   if (carregando) {
@@ -30,6 +42,9 @@ function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Inicio />} />
+        <Route path="saidas" element={<Saidas />} />
+        <Route path="nova-saida" element={<NovaSaida />} />
+        <Route path="saida/:id" element={<Saida />} />
         <Route path="manutencao" element={<Manutencao />} />
         <Route path="conta" element={<Conta />} />
         <Route path="*" element={<Navigate to="/" replace />} />
