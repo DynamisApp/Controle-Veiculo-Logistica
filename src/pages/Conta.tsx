@@ -76,7 +76,7 @@ export function Conta() {
       >
         <LogOut className="h-5 w-5" /> Sair
       </button>
-      <p className="text-center text-xs text-slate-400">Controle Veiculo Logistica · versão 0.1 (Etapa 0)</p>
+      <p className="text-center text-xs text-slate-400">Controle Veiculo Logistica · versão 0.2 (Etapa 2)</p>
     </div>
   );
 }
