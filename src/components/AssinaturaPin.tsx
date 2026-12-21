@@ -16,6 +16,8 @@ type Props<T> = {
   onAssinar: (matricula: string, pin: string) => Promise<Resposta<T>>;
   onConcluido: (r: Resposta<T> & { ok: true }) => void;
   onFechar: () => void;
+  /** Como criar o primeiro PIN (padrão: pela função de login, para supervisor, gerente e guardião) */
+  criarPin?: (matricula: string, pin: string) => Promise<Resposta>;
 };
 
 type Etapa = 'matricula' | 'pin' | 'criar' | 'confirmar' | 'enviando';
@@ -23,6 +25,7 @@ type Etapa = 'matricula' | 'pin' | 'criar' | 'confirmar' | 'enviando';
 /** Tela de assinatura com matrícula + PIN, usada no próprio aparelho, no do guardião ou pelo link */
 export function AssinaturaPin<T>({
   titulo, entregarPara, matricula: matInicial, editavel, resumo, termo, onAssinar, onConcluido, onFechar,
+  criarPin = criarPinPrimeiroAcesso,
 }: Props<T>) {
   const [matricula, setMatricula] = useState(matInicial ?? '');
   const [etapa, setEtapa] = useState<Etapa>(matInicial && !editavel ? 'pin' : 'matricula');
@@ -67,7 +70,7 @@ export function AssinaturaPin<T>({
       }
       (async () => {
         setEtapa('enviando');
-        const c = await criarPinPrimeiroAcesso(matricula, atual);
+        const c = await criarPin(matricula, atual);
         if (!c.ok) {
           setErro(c.mensagem);
           setEtapa('criar');
