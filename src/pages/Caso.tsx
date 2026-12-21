@@ -113,7 +113,7 @@ export function Caso() {
             {av?.oficina && <><dt className="text-neutral-500">Oficina</dt><dd>{av.oficina}{av.valor_orcamento ? ` · orçamento ${real(av.valor_orcamento)}` : ''}</dd></>}
             {caso.valor_desconto != null && <><dt className="text-neutral-500">Desconto</dt>
               <dd>{real(caso.valor_desconto)} em {caso.parcelas}x de {real((caso.valor_desconto ?? 0) / (caso.parcelas || 1))}</dd></>}
-            {caso.empresa && <><dt className="text-neutral-500">Empresa</dt><dd>{caso.empresa}{caso.centro_custo ? ` · ${caso.centro_custo}` : ''}</dd></>}
+            {caso.empresa && <><dt className="text-neutral-500">Empresa</dt><dd>{caso.empresa}</dd></>}
             {caso.justificativa && <><dt className="text-neutral-500">Justificativa</dt><dd>{caso.justificativa}</dd></>}
             {caso.decidido_por_nome && <><dt className="text-neutral-500">Por</dt><dd>{caso.decidido_por_nome} · {dataHora(caso.decidido_em)}</dd></>}
           </dl>
@@ -178,7 +178,6 @@ function FolhaDesconto({ caso, tipo, erro, onFechar, onConfirmar }: {
   const [valor, setValor] = useState(mu?.valor_multa ? String(mu.valor_multa).replace('.', ',') : '');
   const [parcelas, setParcelas] = useState('1');
   const [empresa, setEmpresa] = useState('');
-  const [centro, setCentro] = useState('');
   const [projeto, setProjeto] = useState('');
   const [oficina, setOficina] = useState((caso as Avaria).oficina ?? '');
   const [orcamento, setOrcamento] = useState('');
@@ -189,7 +188,7 @@ function FolhaDesconto({ caso, tipo, erro, onFechar, onConfirmar }: {
 
   useEffect(() => {
     lerConfig<DescontoPadrao>('desconto_padrao', { empresa: 'COSAMPA_ENERGIA', cnpj: '', centro_custo: '', projeto: '', cidade: 'Fortaleza' })
-      .then((p) => { setEmpresa(p.empresa); setCentro(p.centro_custo); setProjeto(p.projeto); });
+      .then((p) => { setEmpresa(p.empresa); setProjeto(p.projeto); });
     if (tipo === 'multa') carregarPessoas().then((p) => setMotoristas(p.filter((x) => x.perfis.includes('motorista') && x.ativo)));
   }, [tipo]);
 
@@ -199,7 +198,7 @@ function FolhaDesconto({ caso, tipo, erro, onFechar, onConfirmar }: {
     if (Number.isNaN(orc)) return setLocal('Orçamento inválido.');
     setLocal(''); setEnviando(true);
     await onConfirmar({
-      p_valor_desconto: v, p_parcelas: n, p_empresa: empresa, p_centro_custo: centro, p_projeto: projeto,
+      p_valor_desconto: v, p_parcelas: n, p_empresa: empresa, p_centro_custo: null, p_projeto: projeto,
       p_oficina: oficina || null, p_valor_orcamento: orc, p_motorista_id: motorista || null,
     });
     setEnviando(false);
@@ -234,11 +233,9 @@ function FolhaDesconto({ caso, tipo, erro, onFechar, onConfirmar }: {
         {v !== null && !Number.isNaN(v) && v > 0 && <p className="text-sm text-neutral-600">{n}x de {real(v / n)}</p>}
         <div><label className={rotulo} htmlFor="emp">Empresa</label>
           <input id="emp" className={campo} value={empresa} onChange={(e) => setEmpresa(e.target.value.toUpperCase())} /></div>
-        <div><label className={rotulo} htmlFor="cc">Centro de Custo</label>
-          <input id="cc" className={campo} value={centro} onChange={(e) => setCentro(e.target.value)} placeholder="Ex.: 36 - APOIO LOGISTICO - CE" /></div>
         <div><label className={rotulo} htmlFor="proj">Projeto (Opcional)</label>
           <input id="proj" className={campo} value={projeto} onChange={(e) => setProjeto(e.target.value)} /></div>
-        <p className="text-xs text-neutral-500">Empresa, centro de custo e projeto ficam salvos como padrão para os próximos.</p>
+        <p className="text-xs text-neutral-500">Empresa e projeto ficam salvos como padrão. CPF, centro de custo e CNPJ são preenchidos à caneta no documento.</p>
         {(local || erro) && <p className="rounded-lg bg-red-50 p-3 text-center text-red-700">{local || erro}</p>}
         <button disabled={enviando} onClick={confirmar} className="h-14 rounded-xl bg-marca text-lg font-semibold text-white disabled:opacity-50">
           {enviando ? 'Enviando…' : 'Encaminhar e Gerar Documento'}

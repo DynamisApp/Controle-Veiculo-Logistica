@@ -1,16 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { AlertTriangle, ArrowLeft, Camera, Check, CheckCircle2, Fuel, Gauge, Loader2, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Camera, Check, CheckCircle2, Copy, Fuel, Gauge, Loader2, MessageCircle, Smartphone, X } from 'lucide-react';
+import QRCode from 'qrcode';
 import { supabase, chamar, dispositivo } from '../lib/supabase';
 import { useAuth } from '../lib/auth';
 import { km } from '../lib/formato';
-import type { Viagem } from '../lib/saidas';
+import { linkWhatsApp, type Viagem } from '../lib/saidas';
 import {
   carregarItens, COMBUSTIVEL, criarPinMotorista, enviarFoto, nomeCombustivel, nomeGrupo,
   type Combustivel, type Grupo, type ItemModelo, type RespostaItem, type TipoChecklist,
 } from '../lib/checklist';
 import { Cartao } from '../components/Layout';
 import { AssinaturaPin } from '../components/AssinaturaPin';
+import { Folha } from '../components/Folha';
 
 type Passo = Grupo | 'final';
 type Estado = Record<string, RespostaItem & { enviando?: boolean; previa?: string }>;
@@ -36,6 +38,8 @@ export function Checklist() {
   const [erro, setErro] = useState('');
   const [assinando, setAssinando] = useState(false);
   const [feito, setFeito] = useState<Resultado | null>(null);
+  const [remoto, setRemoto] = useState<{ link: string; qr: string; expira: string; telefone: string | null } | null>(null);
+  const [preparando, setPreparando] = useState(false);
 
   useEffect(() => {
     supabase.from('viagens_detalhe').select('*').eq('id', id).maybeSingle().then(async ({ data }) => {
@@ -63,6 +67,22 @@ export function Checklist() {
       supabase.rpc('texto_termo', { p_viagem_id: v.id, p_tipo: tipo }).then(({ data }) => setTermo(String(data ?? '')));
     }
   }, [atual, v, tipo, termo]);
+
+  useEffect(() => {
+    if (!remoto || !v) return;
+    const esperado = tipo === 'retirada' ? 'em_transito' : 'concluida';
+    const t = setInterval(async () => {
+      const { data } = await supabase.from('viagens').select('status, saida_em, chegada_em').eq('id', v.id).maybeSingle();
+      if (data?.status === esperado) {
+        clearInterval(t);
+        const quando = tipo === 'retirada' ? data.saida_em : data.chegada_em;
+        setRemoto(null);
+        setFeito({ numero: v.numero, assinado_por: `${v.motorista_nome} (pelo celular dele)`, ocorrencia_id: null,
+          hora: quando ? new Date(quando).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '' });
+      }
+    }, 3000);
+    return () => clearInterval(t);
+  }, [remoto, v, tipo]);
 
   if (!v) return <p className="pt-8 text-center text-neutral-500">Carregando…</p>;
 
@@ -128,14 +148,32 @@ export function Checklist() {
     }
   };
 
+  const respostasEnvio = () => Object.values(resp).map(({ item_id, resultado, observacao, foto_url }) => ({
+    item_id, resultado, observacao: resultado === 'problema' ? observacao : null, foto_url: resultado === 'problema' ? foto_url : null,
+  }));
+
+  const enviarParaCelular = async () => {
+    const e = validarPasso();
+    setErro(e);
+    if (e) return;
+    setPreparando(true);
+    const r = await chamar<{ token: string; expira_hora: string; telefone: string | null }>('preparar_assinatura_remota', {
+      p_viagem_id: v.id, p_tipo: tipo, p_respostas: respostasEnvio(), p_nivel_combustivel: combustivel,
+      p_km: kmNum, p_observacoes: observacoes || null,
+    });
+    setPreparando(false);
+    if (!r.ok) return setErro(r.mensagem);
+    const link = `${window.location.origin}/assinar/${r.token}`;
+    const qr = await QRCode.toDataURL(link, { width: 480, margin: 1 });
+    setRemoto({ link, qr, expira: r.expira_hora, telefone: r.telefone });
+  };
+
   const assinar = (matricula: string, pin: string) =>
     chamar<Resultado>(tipo === 'retirada' ? 'registrar_retirada' : 'registrar_devolucao', {
       p_viagem_id: v.id,
       p_matricula: matricula,
       p_pin: pin,
-      p_respostas: Object.values(resp).map(({ item_id, resultado, observacao, foto_url }) => ({
-        item_id, resultado, observacao: resultado === 'problema' ? observacao : null, foto_url: resultado === 'problema' ? foto_url : null,
-      })),
+      p_respostas: respostasEnvio(),
       p_nivel_combustivel: combustivel,
       p_km: kmNum,
       p_observacoes: observacoes || null,
@@ -294,6 +332,32 @@ export function Checklist() {
       <button onClick={avancar} className={`${botao} bg-marca text-white active:bg-neutral-800`}>
         {atual === 'final' ? (ehOProprioMotorista ? 'Assinar com Meu PIN' : 'Passar Para o Motorista Assinar') : 'Próximo'}
       </button>
+      {atual === 'final' && !ehOProprioMotorista && (
+        <button onClick={enviarParaCelular} disabled={preparando}
+          className={`${botao} border-2 border-marca bg-white text-marca disabled:opacity-50`}>
+          {preparando ? <Loader2 className="h-5 w-5 animate-spin" /> : <Smartphone className="h-5 w-5" />} Motorista Assina no Celular Dele
+        </button>
+      )}
+
+      {remoto && (
+        <Folha titulo="Assinatura no Celular do Motorista" onFechar={() => setRemoto(null)}>
+          <div className="flex flex-col items-center gap-3 text-center">
+            <p className="text-neutral-700">Peça para <strong>{v.motorista_nome}</strong> apontar a câmera do celular para o código, ou envie o link pelo WhatsApp.</p>
+            <img src={remoto.qr} alt="QR Code para assinar" className="w-64 max-w-full rounded-lg bg-white p-2" />
+            <a href={linkWhatsApp(remoto.telefone, `Olá, ${v.motorista_nome.split(' ')[0]}! Confira e assine ${tipo === 'retirada' ? 'a retirada' : 'a devolução'} do veículo ${v.placa} (saída nº ${v.numero}): ${remoto.link}\nO link vale até ${remoto.expira}.`)}
+              target="_blank" rel="noreferrer"
+              className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-cs-verde-escuro text-lg font-semibold text-white">
+              <MessageCircle className="h-6 w-6" /> Enviar Pelo WhatsApp
+            </a>
+            {!remoto.telefone && <p className="text-xs text-neutral-500">O motorista não tem telefone cadastrado: escolha o contato no WhatsApp.</p>}
+            <button onClick={() => navigator.clipboard?.writeText(remoto.link)} className="flex items-center gap-2 text-sm font-semibold underline">
+              <Copy className="h-4 w-4" /> Copiar Link
+            </button>
+            <p className="flex items-center gap-2 text-sm text-neutral-600"><Loader2 className="h-4 w-4 animate-spin" /> Aguardando a assinatura · link válido até {remoto.expira}</p>
+            <p className="text-xs text-neutral-500">Se gerar um link novo, o anterior deixa de valer.</p>
+          </div>
+        </Folha>
+      )}
 
       {assinando && (
         <AssinaturaPin

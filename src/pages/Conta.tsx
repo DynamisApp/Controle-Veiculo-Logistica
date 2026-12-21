@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { LogOut } from 'lucide-react';
-import { useAuth, nomePerfil } from '../lib/auth';
+import { ChevronRight, ListChecks, LogOut, Users } from 'lucide-react';
+import { Link } from 'react-router';
+import { useAuth, nomePerfil, ehGestor } from '../lib/auth';
 import { chamar } from '../lib/supabase';
 import { Cartao } from '../components/Layout';
 import { PinPad } from '../components/PinPad';
@@ -71,6 +72,18 @@ export function Conta() {
         </button>
       )}
 
+      {ehGestor(usuario) && (
+        <Cartao className="!p-0">
+          <p className="px-4 pt-3 text-xs font-semibold uppercase tracking-wider text-neutral-500">Administração</p>
+          <Link to="/usuarios" className="flex items-center gap-3 border-b border-neutral-100 px-4 py-4">
+            <Users className="h-5 w-5" /><span className="flex-1 font-semibold">Usuários</span><ChevronRight className="h-5 w-5 text-neutral-400" />
+          </Link>
+          <Link to="/checklist-itens" className="flex items-center gap-3 px-4 py-4">
+            <ListChecks className="h-5 w-5" /><span className="flex-1 font-semibold">Itens do Checklist</span><ChevronRight className="h-5 w-5 text-neutral-400" />
+          </Link>
+        </Cartao>
+      )}
+
       <button
         onClick={sair}
         className="flex h-14 items-center justify-center gap-2 rounded-xl bg-white font-semibold text-red-700 shadow-sm"
@@ -80,7 +93,7 @@ export function Conta() {
       <div className="mt-4 flex flex-col items-center gap-2 text-center text-xs text-neutral-500">
         <LogoCosampa />
         <p className="uppercase tracking-[0.18em]">{SETOR}</p>
-        <p>{SISTEMA} · versão 0.7</p>
+        <p>{SISTEMA} · versão 0.8</p>
       </div>
     </div>
   );

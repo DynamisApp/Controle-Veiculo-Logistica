@@ -69,7 +69,7 @@ export function Documento() {
         <button onClick={() => navegar(-1)} aria-label="Voltar"><ArrowLeft className="h-5 w-5" /> Voltar</button>
         <button onClick={() => window.print()} className="primario"><Printer className="h-5 w-5" /> Imprimir ou Salvar PDF</button>
       </div>
-      <p className="doc-dica">Imprima em A4. O CPF{tipo === 'multa' ? ', o RG e as testemunhas' : ''} são preenchidos à mão na assinatura.</p>
+      <p className="doc-dica">Imprima em A4. CPF, centro de custo{tipo === 'multa' ? ', RG, CNPJ e testemunhas' : ''} são preenchidos à caneta na assinatura.</p>
 
       <article className="doc-folha">
         <Cabecalho />
@@ -79,12 +79,12 @@ export function Documento() {
             {tipo === 'avaria' ? (
               <>
                 <tr className="hd"><td colSpan={2}>EMPRESA</td><td colSpan={2}>CENTRO DE CUSTO</td><td colSpan={2}>PROJETO</td></tr>
-                <tr><td colSpan={2}>{caso.empresa}</td><td colSpan={2}>{caso.centro_custo}</td><td colSpan={2}>{caso.projeto}</td></tr>
+                <tr><td colSpan={2}>{caso.empresa}</td><td colSpan={2}></td><td colSpan={2}>{caso.projeto}</td></tr>
               </>
             ) : (
               <>
                 <tr className="hd"><td colSpan={2}>EMPRESA</td><td colSpan={4}>LOCAL</td></tr>
-                <tr><td colSpan={2}>{caso.empresa}</td><td colSpan={4}>{caso.centro_custo}</td></tr>
+                <tr><td colSpan={2}>{caso.empresa}</td><td colSpan={4}></td></tr>
               </>
             )}
             <tr className="hd"><td>NATUREZA DO DESCONTO</td><td>MATRÍCULA</td><td>CPF</td><td colSpan={2}>VALOR</td><td>Nº DE PARCELAS</td></tr>
@@ -113,7 +113,7 @@ export function Documento() {
             <p>
               Eu, <span className="preench">{caso.motorista_nome}</span>, portador do RG <span className="linha">{LINHA}</span> e CPF{' '}
               <span className="linha">{LINHA}</span>, estou CIENTE e AUTORIZO à empresa <span className="preench">{nomeEmpresa(caso.empresa)}</span>,
-              CNPJ/MF sob o nº {padrao.cnpj ? <span className="preench">{padrao.cnpj}</span> : <span className="linha">{LINHA}</span>} a proceder com desconto,
+              CNPJ/MF sob o nº <span className="linha">{LINHA}</span> a proceder com desconto,
               em minha folha de pagamento, no valor de <span className="preench">{real(valor)}</span> ({porExtenso(valor)}), dividido em{' '}
               <span className="preench">{parcelas}</span> parcela(s) de <span className="preench">{real(parcela)}</span>, referente à multa de trânsito,
               ocorrida no dia <span className="preench">{dataCurta(mu!.data_infracao)}</span>, pela infração: (<span className="preench">{mu!.infracao}</span>),
