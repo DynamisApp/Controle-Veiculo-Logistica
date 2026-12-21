@@ -1,0 +1,45 @@
+/* Documento oficial em A4: tela com pré-visualização e impressão limpa */
+.doc-fundo { min-height: 100vh; background: #e5e5e5; padding: 12px 8px 32px; font-family: 'Poppins', Arial, sans-serif; }
+.doc-barra { max-width: 210mm; margin: 0 auto 8px; display: flex; gap: 8px; justify-content: space-between; }
+.doc-barra button { display: flex; align-items: center; gap: 6px; border-radius: 10px; padding: 10px 14px; font-weight: 600; background: #fff; border: 2px solid #000; }
+.doc-barra button.primario { background: #000; color: #fff; }
+.doc-dica { max-width: 210mm; margin: 0 auto 10px; font-size: 12px; color: #555; text-align: center; }
+.doc-folha { background: #fff; width: 100%; max-width: 210mm; min-height: 280mm; margin: 0 auto; padding: 12mm 12mm 10mm; box-shadow: 0 2px 10px rgb(0 0 0 / 0.15); color: #000; font-family: Calibri, Carlito, Arial, sans-serif; font-size: 10.5pt; display: flex; flex-direction: column; border: 1.5px solid #000; }
+.doc-tab { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.doc-tab td { border: 1px solid #000; padding: 2px 6px; vertical-align: middle; }
+.cab .logo { width: 22%; text-align: center; }
+.cab .logo img { width: 100%; max-width: 150px; }
+.cab .titulo { width: 48%; text-align: center; font-weight: 700; font-size: 13pt; }
+.cab .rot { width: 13%; text-align: center; font-family: Arial, sans-serif; font-size: 8pt; }
+.cab .val { width: 17%; text-align: center; font-family: Arial, sans-serif; font-size: 8pt; }
+.faixa { background: #bfbfbf; border: 1px solid #000; border-top: 0; text-align: center; font-weight: 700; padding: 6px; }
+.dados td { text-align: center; font-size: 9pt; height: 20px; }
+.dados tr.hd td { background: #d9d9d9; font-weight: 700; font-size: 8.5pt; }
+.dados td.info { text-align: left; height: 56px; vertical-align: top; background: #fff2cc; font-size: 10pt; }
+.texto { padding: 14px 4px 0; line-height: 1.9; text-align: justify; }
+.texto p { margin: 0 0 8px; }
+.texto .dir { text-align: right; }
+.preench { background: #eee; padding: 0 4px; font-weight: 600; }
+.linha { display: inline-block; min-width: 38mm; border-bottom: 1px solid #000; }
+.linha.longa { min-width: 85mm; }
+.assinatura { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-top: 26px; }
+.assinatura p { margin: 0; }
+.campo-ass { display: flex; flex-direction: column; align-items: center; font-size: 9pt; min-width: 85mm; }
+.campo-ass .traco { width: 100%; border-bottom: 1px solid #000; height: 28px; margin-bottom: 4px; }
+.testemunhas { margin-top: 22px; }
+.testemunhas p { margin: 0 0 14px; }
+.rodape { margin-top: auto; padding-top: 12px; font-size: 7.5pt; color: #777; text-align: right; }
+
+@media print {
+  .doc-fundo { background: #fff; padding: 0; min-height: 0; }
+  .doc-barra, .doc-dica { display: none !important; }
+  .doc-folha { box-shadow: none; max-width: none; min-height: 0; padding: 6mm; }
+  .texto { line-height: 1.7; }
+  .texto p { margin-bottom: 6px; }
+  .assinatura { margin-top: 20px; }
+  .testemunhas { margin-top: 16px; }
+  .rodape { margin-top: 10px; }
+  .preench { background: none; }
+  .dados td.info { background: #fff2cc; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .dados tr.hd td, .faixa { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

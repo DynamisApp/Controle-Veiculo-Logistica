@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { ChevronRight, Plus } from 'lucide-react';
+import { ChevronRight, FileSpreadsheet, Plus } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { dataHora, statusViagem } from '../lib/formato';
 import { ATIVAS, type Viagem } from '../lib/saidas';
@@ -25,6 +25,9 @@ export function Saidas() {
           <Plus className="h-5 w-5" /> Nova
         </Link>
       </div>
+      <Link to="/relatorio" className="flex items-center gap-2 text-sm font-semibold text-tinta underline">
+        <FileSpreadsheet className="h-4 w-4" /> Mapa de Controle de Veículo (GC-F01-MCV)
+      </Link>
       <div className="grid grid-cols-2 rounded-xl bg-neutral-200 p-1">
         {(['ativas', 'encerradas'] as Aba[]).map((a) => (
           <button

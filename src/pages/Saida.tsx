@@ -204,10 +204,10 @@ export function Saida() {
         <Cartao className="border-l-4 border-cs-laranja">
           <p className="mb-2 flex items-center gap-2 font-semibold text-tinta"><AlertTriangle className="h-5 w-5 text-cs-laranja" /> Ocorrências de Avaria</p>
           {ocorrencias.map((o) => (
-            <p key={o.id} className="border-t border-neutral-100 py-2 text-sm first:border-0">
+            <Link key={o.id} to={`/caso/avaria/${o.id}`} className="block border-t border-neutral-100 py-2 text-sm first:border-0">
               <strong>Nº {o.numero}</strong> · {o.origem === 'nao_informada' ? 'Encontrada na Retirada Seguinte' : 'Apontada na Devolução'} · {nomeStatusOcorrencia[o.status] ?? o.status}
               <br /><span className="text-neutral-600">{o.descricao}</span>
-            </p>
+            </Link>
           ))}
         </Cartao>
       )}

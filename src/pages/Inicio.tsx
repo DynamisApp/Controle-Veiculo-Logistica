@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { AlertTriangle, CarFront, ChevronRight, Clock, Plus, Wrench } from 'lucide-react';
+import { AlertTriangle, CarFront, ChevronRight, Clock, Plus, ShieldAlert, Wrench } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth, ehGestor } from '../lib/auth';
 import type { Viagem } from '../lib/saidas';
@@ -42,16 +42,20 @@ export function Inicio() {
   const [alertas, setAlertas] = useState<Alerta[]>([]);
   const [erro, setErro] = useState('');
   const [pendentes, setPendentes] = useState<Viagem[]>([]);
+  const [casos, setCasos] = useState({ avarias: 0, multas: 0 });
   const [servicosPendentes, setServicosPendentes] = useState<{ servico_id: string; data: string; descricao: string; registrado_por: string | null }[]>([]);
 
   const carregar = async () => {
-    const [v, a, p, sp] = await Promise.all([
+    const [v, a, p, sp, ca, cm] = await Promise.all([
       supabase.from('veiculos_painel').select('*').neq('status', 'inativo').order('placa'),
       supabase.from('situacao_manutencao').select('id, placa, nome, situacao, faltam_km, faltam_dias')
         .in('situacao', ['vencido', 'atencao']),
       supabase.from('viagens_detalhe').select('*').eq('status', 'aguardando_autorizacao').order('criada_em'),
       supabase.from('historico_servicos').select('servico_id, data, descricao, registrado_por').eq('status', 'pendente').order('criado_em'),
+      supabase.from('ocorrencias_avaria').select('id', { count: 'exact', head: true }).in('status', ['aberta', 'em_apuracao']),
+      supabase.from('multas').select('id', { count: 'exact', head: true }).in('status', ['aberta', 'em_apuracao']),
     ]);
+    setCasos({ avarias: ca.count ?? 0, multas: cm.count ?? 0 });
     setServicosPendentes(sp.data ?? []);
     setPendentes((p.data ?? []) as Viagem[]);
     if (v.error) setErro(v.error.message);
@@ -106,6 +110,23 @@ export function Inicio() {
             </Link>
           ))}
         </Cartao>
+      )}
+
+      {casos.avarias + casos.multas > 0 && (
+        <Link to={`/ocorrencias?tipo=${casos.avarias ? 'avarias' : 'multas'}`} className="block">
+          <Cartao className="flex items-center gap-3 border-l-4 border-cs-vermelho">
+            <ShieldAlert className="h-6 w-6 shrink-0 text-cs-vermelho" />
+            <span className="flex-1">
+              <strong>
+                {[casos.avarias && `${casos.avarias} ${casos.avarias === 1 ? 'Avaria' : 'Avarias'}`, casos.multas && `${casos.multas} ${casos.multas === 1 ? 'Multa' : 'Multas'}`].filter(Boolean).join(' e ')}{' '}
+                Para Decidir
+              </strong>
+              <br />
+              <span className="text-sm text-neutral-500">{ehGestor(usuario) ? 'Encaminhar para desconto ou abonar' : 'Aguardando Supervisor ou Gerente'}</span>
+            </span>
+            <ChevronRight className="h-5 w-5 text-neutral-400" />
+          </Cartao>
+        </Link>
       )}
 
       {servicosPendentes.length > 0 && (

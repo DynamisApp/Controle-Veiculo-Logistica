@@ -80,7 +80,7 @@ export function Conta() {
       <div className="mt-4 flex flex-col items-center gap-2 text-center text-xs text-neutral-500">
         <LogoCosampa />
         <p className="uppercase tracking-[0.18em]">{SETOR}</p>
-        <p>{SISTEMA} · versão 0.6</p>
+        <p>{SISTEMA} · versão 0.7</p>
       </div>
     </div>
   );

@@ -1,0 +1,25 @@
+/* Mapa GC-F01-MCV: prévia na tela (rolagem horizontal no celular) e impressão A4 paisagem */
+.mcv-rolagem { overflow-x: auto; margin: 0 -1rem; padding: 0 1rem 1rem; }
+.mcv-folha { background: #fff; min-width: 760px; padding: 10px; box-shadow: 0 1px 4px rgb(0 0 0 / 0.12); font-family: Arial, sans-serif; color: #000; }
+.mcv-tab { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 8.5pt; }
+.mcv-tab td { border: 1px solid #000; padding: 2px 4px; vertical-align: middle; }
+.mcv-tab .logo { text-align: center; }
+.mcv-tab .logo img { width: 100%; max-width: 140px; }
+.mcv-tab .titulo { font-weight: 700; font-size: 12pt; }
+.mcv-tab .rot, .mcv-tab .val { text-align: center; font-size: 7.5pt; }
+.mcv-tab .rot-b { font-weight: 700; background: #d9d9d9; font-size: 7.5pt; }
+.mcv-tab tr.esp td { border-left: 0; border-right: 0; height: 6px; padding: 0; }
+.mcv-tab tr.hd td { font-weight: 700; text-align: center; background: #d9d9d9; font-size: 7.5pt; height: 30px; }
+.mcv-tab tr.dado td { height: 20px; text-align: center; }
+.mcv-tab tr.dado td:first-child, .mcv-tab tr.dado td.obs { text-align: left; }
+.mcv-tab td.obs { font-size: 7.5pt; }
+
+@media print {
+  body:has(.mcv-pagina) * { visibility: hidden; }
+  body:has(.mcv-pagina) .mcv-folha, body:has(.mcv-pagina) .mcv-folha * { visibility: visible; }
+  .mcv-folha { position: absolute; left: 0; top: 0; right: 0; width: auto; min-width: 0; box-shadow: none; padding: 0; }
+  .mcv-tab { font-size: 8pt; width: 99.6%; }
+  .mcv-rolagem { overflow: visible; margin: 0; padding: 0; }
+  .mcv-tab .rot-b, .mcv-tab tr.hd td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .mcv-tab tr { break-inside: avoid; }
+}
