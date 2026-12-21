@@ -1,10 +1,11 @@
 import { NavLink, Outlet } from 'react-router';
-import { ClipboardList, Home, User, Wrench } from 'lucide-react';
+import { ClipboardList, Home, ShieldAlert, User, Wrench } from 'lucide-react';
 
 const abas = [
   { para: '/', rotulo: 'Início', Icone: Home },
   { para: '/saidas', rotulo: 'Saídas', Icone: ClipboardList },
   { para: '/manutencao', rotulo: 'Manutenção', Icone: Wrench },
+  { para: '/ocorrencias', rotulo: 'Ocorrências', Icone: ShieldAlert },
   { para: '/conta', rotulo: 'Conta', Icone: User },
 ];
 
@@ -15,14 +16,14 @@ export function Layout() {
         <Outlet />
       </main>
       <nav className="fixed inset-x-0 bottom-0 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-1px_0_#e5e5e5]">
-        <div className="mx-auto grid max-w-md grid-cols-4">
+        <div className="mx-auto grid max-w-md grid-cols-5">
           {abas.map(({ para, rotulo, Icone }) => (
             <NavLink
               key={para}
               to={para}
               end={para === '/'}
               className={({ isActive }) =>
-                `flex h-16 flex-col items-center justify-center gap-1 border-t-[3px] text-xs ${
+                `flex h-16 flex-col items-center justify-center gap-1 border-t-[3px] text-[11px] ${
                   isActive ? 'border-marca font-semibold text-marca' : 'border-transparent text-neutral-500'
                 }`
               }
