@@ -19,6 +19,7 @@ export type Viagem = {
   km_inicial: number | null;
   km_final: number | null;
   km_rodado: number | null;
+  conduzida_pelo_motorista: boolean;
   encerrada_em: string | null;
   motivo_encerramento: string | null;
   criada_em: string;
