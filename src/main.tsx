@@ -14,6 +14,7 @@ import { Saida } from './pages/Saida';
 import { Saidas } from './pages/Saidas';
 import { Autorizar } from './pages/Autorizar';
 import { Checklist } from './pages/Checklist';
+import { RegistrarManutencao } from './pages/RegistrarManutencao';
 
 function App() {
   const { carregando, usuario } = useAuth();
@@ -48,6 +49,7 @@ function App() {
         <Route path="saida/:id" element={<Saida />} />
         <Route path="saida/:id/checklist/:tipo" element={<Checklist />} />
         <Route path="manutencao" element={<Manutencao />} />
+        <Route path="manutencao/registrar" element={<RegistrarManutencao />} />
         <Route path="conta" element={<Conta />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
