@@ -26,7 +26,7 @@ export function RegistrarManutencao() {
   const [anexo, setAnexo] = useState<{ previa: string; caminho?: string; enviando: boolean } | null>(null);
   const [erro, setErro] = useState('');
   const [salvando, setSalvando] = useState(false);
-  const [feito, setFeito] = useState(false);
+  const [feito, setFeito] = useState<'validada' | 'pendente' | null>(null);
   const arquivo = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -42,7 +42,7 @@ export function RegistrarManutencao() {
     });
   }, [params]);
 
-  if (!ehGestor(usuario)) return <p className="pt-8 text-center text-neutral-600">Somente Supervisor ou Gerente registra manutenção.</p>;
+  const gestor = ehGestor(usuario);
   if (!veiculo) return <p className="pt-8 text-center text-neutral-500">Carregando…</p>;
 
   const alternar = (id: string) => setMarcados((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
@@ -72,16 +72,18 @@ export function RegistrarManutencao() {
     });
     setSalvando(false);
     if (!r.ok) return setErro(r.mensagem);
-    setFeito(true);
+    setFeito((r as unknown as { status: 'validada' | 'pendente' }).status);
   };
 
   if (feito) {
     return (
       <div className="flex flex-col items-center gap-4 pt-10 text-center">
         <CheckCircle2 className="h-16 w-16 text-cs-verde-escuro" />
-        <h1 className="text-2xl font-bold text-tinta">Manutenção Registrada</h1>
+        <h1 className="text-2xl font-bold text-tinta">{feito === 'pendente' ? 'Enviada Para Validação' : 'Manutenção Registrada'}</h1>
         <p className="text-neutral-700">
-          {marcados.size > 0 ? `${marcados.size} item(ns) do plano atualizado(s). Os próximos vencimentos já foram recalculados.` : 'Serviço salvo no histórico.'}
+          {feito === 'pendente'
+            ? 'Um Supervisor ou o Gerente precisa validar. O plano e o KM só mudam depois da validação.'
+            : marcados.size > 0 ? `${marcados.size} item(ns) do plano atualizado(s). Os próximos vencimentos já foram recalculados.` : 'Serviço salvo no histórico.'}
         </p>
         <button onClick={() => navegar('/manutencao')} className="mt-4 flex h-14 w-full items-center justify-center rounded-xl bg-marca text-lg font-semibold text-white">
           Ver Manutenção
@@ -97,6 +99,7 @@ export function RegistrarManutencao() {
         <div>
           <h1 className="text-xl font-bold text-tinta">Registrar Manutenção</h1>
           <p className="text-sm text-neutral-500">{veiculo.placa} · KM atual {km(veiculo.km_atual)}</p>
+          {!gestor && <p className="text-sm font-medium text-cs-azul">Será validada por um Supervisor ou o Gerente.</p>}
         </div>
       </div>
 
@@ -150,7 +153,7 @@ export function RegistrarManutencao() {
 
       {erro && <p className="rounded-lg bg-red-50 p-3 text-center text-red-700">{erro}</p>}
       <button disabled={salvando} onClick={salvar} className="flex h-14 items-center justify-center rounded-xl bg-marca text-lg font-semibold text-white disabled:opacity-50">
-        {salvando ? 'Salvando…' : 'Salvar Manutenção'}
+        {salvando ? 'Salvando…' : gestor ? 'Salvar Manutenção' : 'Enviar Para Validação'}
       </button>
     </div>
   );

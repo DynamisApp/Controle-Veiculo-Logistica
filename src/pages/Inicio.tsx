@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { AlertTriangle, CarFront, ChevronRight, Clock, Plus } from 'lucide-react';
+import { AlertTriangle, CarFront, ChevronRight, Clock, Plus, Wrench } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth, ehGestor } from '../lib/auth';
 import type { Viagem } from '../lib/saidas';
@@ -42,14 +42,17 @@ export function Inicio() {
   const [alertas, setAlertas] = useState<Alerta[]>([]);
   const [erro, setErro] = useState('');
   const [pendentes, setPendentes] = useState<Viagem[]>([]);
+  const [servicosPendentes, setServicosPendentes] = useState<{ servico_id: string; data: string; descricao: string; registrado_por: string | null }[]>([]);
 
   const carregar = async () => {
-    const [v, a, p] = await Promise.all([
+    const [v, a, p, sp] = await Promise.all([
       supabase.from('veiculos_painel').select('*').neq('status', 'inativo').order('placa'),
       supabase.from('situacao_manutencao').select('id, placa, nome, situacao, faltam_km, faltam_dias')
         .in('situacao', ['vencido', 'atencao']),
       supabase.from('viagens_detalhe').select('*').eq('status', 'aguardando_autorizacao').order('criada_em'),
+      supabase.from('historico_servicos').select('servico_id, data, descricao, registrado_por').eq('status', 'pendente').order('criado_em'),
     ]);
+    setServicosPendentes(sp.data ?? []);
     setPendentes((p.data ?? []) as Viagem[]);
     if (v.error) setErro(v.error.message);
     setVeiculos((v.data ?? []) as Veiculo[]);
@@ -103,6 +106,22 @@ export function Inicio() {
             </Link>
           ))}
         </Cartao>
+      )}
+
+      {servicosPendentes.length > 0 && (
+        <Link to="/manutencao" className="block">
+          <Cartao className="flex items-center gap-3 border-l-4 border-cs-azul">
+            <Wrench className="h-6 w-6 shrink-0 text-cs-azul" />
+            <span className="flex-1">
+              <strong>{servicosPendentes.length === 1 ? '1 Manutenção' : `${servicosPendentes.length} Manutenções`} Aguardando Validação</strong>
+              <br />
+              <span className="text-sm text-neutral-500">
+                {ehGestor(usuario) ? 'Toque para validar ou recusar' : 'Um Supervisor ou o Gerente precisa validar'}
+              </span>
+            </span>
+            <ChevronRight className="h-5 w-5 text-neutral-400" />
+          </Cartao>
+        </Link>
       )}
 
       {alertas.length > 0 && (

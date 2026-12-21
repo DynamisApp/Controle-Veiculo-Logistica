@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { Gauge, History, Pencil, Plus, Receipt, Wrench } from 'lucide-react';
+import { Check, Clock, Gauge, History, Pencil, Plus, Receipt, Wrench, X } from 'lucide-react';
 import { supabase, chamar } from '../lib/supabase';
 import { ehGestor, useAuth } from '../lib/auth';
 import { dataHora, km, prazo, situacaoManutencao, type SituacaoManutencao } from '../lib/formato';
@@ -27,7 +27,16 @@ export type ItemManut = {
   situacao: SituacaoManutencao;
 };
 type Veiculo = { id: string; placa: string; marca: string; modelo: string; km_atual: number; km_atualizado_em: string | null };
-type Servico = { servico_id: string; data: string; km: number | null; oficina: string | null; descricao: string; custo: number | null; anexo_url: string | null; itens: string | null; registrado_por: string | null };
+type Servico = {
+  servico_id: string; data: string; km: number | null; oficina: string | null; descricao: string; custo: number | null;
+  anexo_url: string | null; itens: string | null; item_ids: string[]; status: 'pendente' | 'validada' | 'recusada';
+  registrado_por: string | null; validado_por: string | null; validado_em: string | null; motivo_recusa: string | null;
+};
+const rotuloStatus = {
+  pendente: { texto: 'Aguardando Validação', cor: 'bg-cs-azul text-white' },
+  validada: { texto: 'Validada', cor: 'bg-cs-verde/25 text-cs-verde-escuro' },
+  recusada: { texto: 'Recusada', cor: 'bg-cs-vermelho/20 text-red-800' },
+};
 type LeituraKm = { id: string; km: number; origem: string; registrado_em: string; justificativa: string | null; registrado_por: string | null; viagem_numero: number | null };
 
 const ordem: Record<SituacaoManutencao, number> = { vencido: 0, atencao: 1, sem_registro: 2, ok: 3 };
@@ -78,7 +87,9 @@ export function Manutencao() {
 
   const veiculo = veiculos.find((v) => v.id === veiculoId);
   const anoAtual = new Date().getFullYear();
-  const gastoAno = servicos.filter((s) => s.data.startsWith(String(anoAtual))).reduce((t, s) => t + (s.custo ?? 0), 0);
+  const pendentes = servicos.filter((s) => s.status === 'pendente');
+  const itensPendentes = new Set(pendentes.flatMap((s) => s.item_ids ?? []));
+  const gastoAno = servicos.filter((s) => s.status === 'validada' && s.data.startsWith(String(anoAtual))).reduce((t, s) => t + (s.custo ?? 0), 0);
 
   return (
     <div className="flex flex-col gap-3 pb-4">
@@ -111,11 +122,18 @@ export function Manutencao() {
         </Cartao>
       )}
 
-      {gestor && veiculo && (
+      {veiculo && (
         <Link to={`/manutencao/registrar?veiculo=${veiculo.id}`}
           className="flex h-14 items-center justify-center gap-2 rounded-xl bg-marca text-lg font-semibold text-white active:bg-neutral-800">
           <Wrench className="h-6 w-6" /> Registrar Manutenção
         </Link>
+      )}
+
+      {pendentes.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <p className="flex items-center gap-2 pt-1 font-semibold text-tinta"><Clock className="h-5 w-5 text-cs-azul" /> Aguardando Validação</p>
+          {pendentes.map((sv) => <CartaoServico key={sv.servico_id} s={sv} podeValidar={gestor} onMudou={carregar} />)}
+        </div>
       )}
 
       <div className="grid grid-cols-3 rounded-xl bg-white p-1 shadow-sm" role="tablist">
@@ -136,6 +154,9 @@ export function Manutencao() {
                   <span className={`mt-1.5 h-4 w-4 shrink-0 rounded-full ${s.ponto}`} />
                   <div className="flex-1">
                     <p className="font-semibold text-tinta">{i.nome}</p>
+                    {itensPendentes.has(i.id) && (
+                      <span className="mt-1 inline-block rounded-full bg-cs-azul px-2 py-0.5 text-xs font-semibold text-white">Serviço Aguardando Validação</span>
+                    )}
                     {i.descricao && <p className="text-sm text-neutral-500">{i.descricao}</p>}
                     <p className={`mt-1 font-medium ${s.cor}`}>
                       {i.situacao === 'sem_registro' ? s.rotulo : `${s.rotulo} · ${prazo(i.faltam_km, i.faltam_dias)}`}
@@ -163,7 +184,7 @@ export function Manutencao() {
               <Plus className="h-5 w-5" /> Item Personalizado
             </button>
           )}
-          {!gestor && <p className="text-center text-sm text-neutral-500">Somente Supervisor ou Gerente registra manutenção e altera o plano.</p>}
+          {!gestor && <p className="text-center text-sm text-neutral-500">Somente Supervisor ou Gerente altera o plano e o KM.</p>}
         </>
       )}
 
@@ -174,7 +195,7 @@ export function Manutencao() {
             <span className="text-xl font-bold text-tinta">{real(gastoAno)}</span>
           </Cartao>
           {servicos.length === 0 && <p className="py-6 text-center text-neutral-500">Nenhum serviço registrado pelo aplicativo ainda.</p>}
-          {servicos.map((s) => <CartaoServico key={s.servico_id} s={s} />)}
+          {servicos.filter((s) => s.status !== 'pendente').map((s) => <CartaoServico key={s.servico_id} s={s} />)}
         </>
       )}
 
@@ -207,11 +228,25 @@ export function Manutencao() {
   );
 }
 
-function CartaoServico({ s }: { s: Servico }) {
+function CartaoServico({ s, podeValidar = false, onMudou }: { s: Servico; podeValidar?: boolean; onMudou?: () => void }) {
   const [foto, setFoto] = useState<string | null>(null);
+  const [recusando, setRecusando] = useState(false);
+  const [motivo, setMotivo] = useState('');
+  const [erro, setErro] = useState('');
+  const [enviando, setEnviando] = useState(false);
+  const decidir = async (decisao: 'validar' | 'recusar') => {
+    setEnviando(true); setErro('');
+    const r = await chamar('validar_servico', { p_servico_id: s.servico_id, p_decisao: decisao, p_motivo: decisao === 'recusar' ? motivo : null });
+    setEnviando(false);
+    if (!r.ok) return setErro(r.mensagem);
+    setRecusando(false);
+    onMudou?.();
+  };
+  const st = rotuloStatus[s.status] ?? rotuloStatus.validada;
   useEffect(() => { if (s.anexo_url) linkFoto(s.anexo_url).then(setFoto); }, [s.anexo_url]);
   return (
-    <Cartao>
+    <Cartao className={s.status === 'pendente' ? 'border-l-4 border-cs-azul' : ''}>
+      <span className={`mb-2 inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${st.cor}`}>{st.texto}</span>
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="font-semibold text-tinta">{dataBr(s.data)}{s.km ? ` · ${km(s.km)}` : ''}</p>
@@ -221,14 +256,45 @@ function CartaoServico({ s }: { s: Servico }) {
       </div>
       <p className="mt-1 text-neutral-700">{s.descricao}</p>
       {s.itens && <p className="mt-1 text-sm text-neutral-500">Itens: {s.itens}</p>}
-      <div className="mt-2 flex items-center justify-between text-xs text-neutral-500">
-        <span>Registrado por {s.registrado_por ?? '—'}</span>
+      {s.status === 'recusada' && s.motivo_recusa && <p className="mt-1 text-sm text-red-800">Motivo da recusa: {s.motivo_recusa}</p>}
+      <div className="mt-2 flex items-center justify-between gap-2 text-xs text-neutral-500">
+        <span>
+          Registrado por {s.registrado_por ?? '—'}
+          {s.status !== 'pendente' && s.validado_por && s.validado_por !== s.registrado_por
+            ? ` · ${s.status === 'validada' ? 'Validado' : 'Recusado'} por ${s.validado_por}` : ''}
+        </span>
         {foto && (
           <a href={foto} target="_blank" rel="noreferrer" className="flex items-center gap-1 font-semibold text-marca underline">
             <Receipt className="h-4 w-4" /> Ver Nota
           </a>
         )}
       </div>
+      {podeValidar && s.status === 'pendente' && (
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <button disabled={enviando} onClick={() => decidir('validar')}
+            className="flex h-12 items-center justify-center gap-2 rounded-lg bg-cs-verde-escuro font-semibold text-white disabled:opacity-50">
+            <Check className="h-5 w-5" /> Validar
+          </button>
+          <button disabled={enviando} onClick={() => { setErro(''); setRecusando(true); }}
+            className="flex h-12 items-center justify-center gap-2 rounded-lg border-2 border-red-700 font-semibold text-red-700">
+            <X className="h-5 w-5" /> Recusar
+          </button>
+        </div>
+      )}
+      {erro && !recusando && <p className="mt-2 rounded-lg bg-red-50 p-2 text-center text-sm text-red-700">{erro}</p>}
+      {recusando && (
+        <Folha titulo="Recusar Manutenção" onFechar={() => setRecusando(false)}>
+          <div className="flex flex-col gap-3">
+            <p className="text-neutral-600">{dataBr(s.data)} · {s.descricao}</p>
+            <div><label className={rotulo} htmlFor="mot">Motivo da Recusa (Obrigatório)</label>
+              <input id="mot" autoFocus className={campo} value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Ex.: Serviço lançado em duplicidade" /></div>
+            {erro && <p className="rounded-lg bg-red-50 p-3 text-center text-red-700">{erro}</p>}
+            <button disabled={enviando} onClick={() => decidir('recusar')} className="h-14 rounded-xl bg-red-700 text-lg font-semibold text-white disabled:opacity-50">
+              {enviando ? 'Enviando…' : 'Confirmar Recusa'}
+            </button>
+          </div>
+        </Folha>
+      )}
     </Cartao>
   );
 }
