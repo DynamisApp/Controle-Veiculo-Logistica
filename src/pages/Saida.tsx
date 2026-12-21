@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
-import { ArrowLeft, Ban, CheckCircle2, KeyRound, MessageCircle, ShieldCheck, UserCheck, XCircle } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Ban, CheckCircle2, KeyRound, MessageCircle, ShieldCheck, Undo2, UserCheck, XCircle } from 'lucide-react';
+import { Link } from 'react-router';
+import { linkFoto, nomeCombustivel, type Combustivel } from '../lib/checklist';
 import { supabase, chamar, dispositivo } from '../lib/supabase';
 import { useAuth, ehGestor, nomePerfil } from '../lib/auth';
-import { dataHora, statusViagem } from '../lib/formato';
+import { dataHora, km, statusViagem } from '../lib/formato';
 import {
   carregarPessoas, ehAutorizador, linkWhatsApp, meioAutorizacao, primeiroNome, telefoneBonito, textoPedido,
   type Pessoa, type Viagem,
@@ -30,10 +32,26 @@ export function Saida() {
     params.get('nova') ? { ok: true, texto: 'Saída registrada.' } : null,
   );
   const [linkEnviado, setLinkEnviado] = useState<string | null>(null);
+  const [checklists, setChecklists] = useState<ChecklistVisto[]>([]);
+  const [ocorrencias, setOcorrencias] = useState<{ id: string; numero: number; descricao: string; status: string; origem: string }[]>([]);
 
   const carregar = useCallback(async () => {
     const { data } = await supabase.from('viagens_detalhe').select('*').eq('id', id).maybeSingle();
     setV(data as Viagem | null);
+    const { data: cks } = await supabase
+      .from('checklists')
+      .select('id, tipo, nivel_combustivel, km_informado, observacoes, criado_em, checklist_respostas(descricao_item, resultado, observacao, foto_url)')
+      .eq('viagem_id', id)
+      .order('criado_em');
+    const lista = await Promise.all(((cks ?? []) as ChecklistVisto[]).map(async (c) => ({
+      ...c,
+      checklist_respostas: await Promise.all(c.checklist_respostas.filter((r) => r.resultado === 'problema').map(async (r) => ({
+        ...r, link: r.foto_url ? await linkFoto(r.foto_url) : null,
+      }))),
+    })));
+    setChecklists(lista);
+    const { data: ocs } = await supabase.from('ocorrencias_avaria').select('id, numero, descricao, status, origem').eq('viagem_id', id).order('numero');
+    setOcorrencias(ocs ?? []);
   }, [id]);
 
   useEffect(() => {
@@ -138,8 +156,14 @@ export function Saida() {
                   : linkEnviado ? `Link enviado para ${linkEnviado}` : 'Aguardando supervisor ou gerente'
             }
           />
-          <Passo feito={!!v.saida_em} titulo="Entrega da Chave" detalhe={v.saida_em ? dataHora(v.saida_em) : 'Checklist e assinatura do motorista (Etapa 3)'} />
-          <Passo feito={!!v.chegada_em} titulo="Devolução" detalhe={v.chegada_em ? dataHora(v.chegada_em) : '—'} />
+          <Passo
+            feito={!!v.saida_em} titulo="Entrega da Chave"
+            detalhe={v.saida_em ? `${dataHora(v.saida_em)}${v.km_inicial ? ` · ${km(v.km_inicial)}` : ''}${v.conduzida_pelo_motorista ? ' · Conduzida pelo Próprio Motorista' : ''}` : 'Checklist e assinatura do motorista'}
+          />
+          <Passo
+            feito={!!v.chegada_em} titulo="Devolução"
+            detalhe={v.chegada_em ? `${dataHora(v.chegada_em)}${v.km_final ? ` · ${km(v.km_final)}` : ''}${v.km_rodado != null ? ` · ${km(v.km_rodado)} Rodados` : ''}` : '—'}
+          />
         </ol>
       </Cartao>
 
@@ -166,13 +190,50 @@ export function Saida() {
       )}
 
       {v.status === 'autorizada' && (
-        <Cartao className="border-l-4 border-cs-azul">
-          <p className="flex items-center gap-2 font-semibold text-tinta"><KeyRound className="h-5 w-5" /> Pronta Para Retirada</p>
-          <p className="mt-1 text-sm text-neutral-600">
-            A entrega da chave com checklist e assinatura do motorista chega na próxima etapa. Por enquanto, a autorização já fica registrada aqui.
-          </p>
+        <Link to={`/saida/${v.id}/checklist/retirada`} className={`${botao} bg-marca text-white`}>
+          <KeyRound className="h-6 w-6" /> Entregar Chave
+        </Link>
+      )}
+      {v.status === 'em_transito' && (
+        <Link to={`/saida/${v.id}/checklist/devolucao`} className={`${botao} bg-marca text-white`}>
+          <Undo2 className="h-6 w-6" /> Receber Chave
+        </Link>
+      )}
+
+      {ocorrencias.length > 0 && (
+        <Cartao className="border-l-4 border-cs-laranja">
+          <p className="mb-2 flex items-center gap-2 font-semibold text-tinta"><AlertTriangle className="h-5 w-5 text-cs-laranja" /> Ocorrências de Avaria</p>
+          {ocorrencias.map((o) => (
+            <p key={o.id} className="border-t border-neutral-100 py-2 text-sm first:border-0">
+              <strong>Nº {o.numero}</strong> · {o.origem === 'nao_informada' ? 'Encontrada na Retirada Seguinte' : 'Apontada na Devolução'} · {nomeStatusOcorrencia[o.status] ?? o.status}
+              <br /><span className="text-neutral-600">{o.descricao}</span>
+            </p>
+          ))}
         </Cartao>
       )}
+
+      {checklists.map((c) => (
+        <Cartao key={c.id}>
+          <p className="mb-2 font-semibold text-tinta">Checklist de {c.tipo === 'retirada' ? 'Retirada' : 'Devolução'}</p>
+          <p className="text-sm text-neutral-600">
+            Combustível: {nomeCombustivel[c.nivel_combustivel as Combustivel] ?? c.nivel_combustivel}
+            {c.km_informado ? ` · KM ${c.km_informado.toLocaleString('pt-BR')}` : ' · KM Não Informado'}
+          </p>
+          {c.checklist_respostas.length === 0 ? (
+            <p className="mt-2 text-sm font-medium text-cs-verde-escuro">Todos os itens OK.</p>
+          ) : (
+            <ul className="mt-2 flex flex-col gap-2">
+              {c.checklist_respostas.map((r, i) => (
+                <li key={i} className="flex gap-3 rounded-lg bg-red-50 p-2 text-sm">
+                  {r.link && <a href={r.link} target="_blank" rel="noreferrer"><img src={r.link} alt="" className="h-14 w-14 rounded object-cover" /></a>}
+                  <span><strong>{r.descricao_item}</strong><br />{r.observacao}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {c.observacoes && <p className="mt-2 text-sm text-neutral-600">Observações: {c.observacoes}</p>}
+        </Cartao>
+      ))}
 
       {podeCancelar && (
         <button onClick={() => setModo('cancelar')} className={`${botao} bg-white text-neutral-700 shadow-sm`}>
@@ -243,6 +304,21 @@ export function Saida() {
     </div>
   );
 }
+
+type ChecklistVisto = {
+  id: string;
+  tipo: 'retirada' | 'devolucao';
+  nivel_combustivel: string;
+  km_informado: number | null;
+  observacoes: string | null;
+  criado_em: string;
+  checklist_respostas: { descricao_item: string; resultado: string; observacao: string | null; foto_url: string | null; link?: string | null }[];
+};
+
+const nomeStatusOcorrencia: Record<string, string> = {
+  aberta: 'Aberta', em_apuracao: 'Em Apuração', encaminhada_desconto: 'Encaminhada Para Desconto',
+  descontada: 'Descontada', abonada: 'Abonada',
+};
 
 function Passo({ feito, titulo, detalhe }: { feito: boolean; titulo: string; detalhe: string }) {
   return (
