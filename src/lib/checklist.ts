@@ -43,7 +43,7 @@ export async function carregarItens(tipo: TipoChecklist): Promise<ItemModelo[]> 
 }
 
 /** Reduz a foto no próprio celular (lado maior 1280 px, JPEG) antes de enviar */
-async function comprimir(arquivo: File): Promise<Blob> {
+export async function comprimir(arquivo: File): Promise<Blob> {
   const bitmap = await createImageBitmap(arquivo);
   const escala = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement('canvas');
@@ -79,4 +79,12 @@ export async function criarPinMotorista(matricula: string, pin: string): Promise
   if (r.ok) return r;
   if (/primeiro acesso/i.test(r.mensagem)) return criarPinPrimeiroAcesso(matricula, pin);
   return r;
+}
+
+export async function enviarAnexoManutencao(veiculoId: string, arquivo: File) {
+  const blob = await comprimir(arquivo);
+  const caminho = `manutencao/${veiculoId}/${Date.now()}.jpg`;
+  const { error } = await supabase.storage.from('fotos').upload(caminho, blob, { contentType: 'image/jpeg' });
+  if (error) throw new Error('Não foi possível enviar a foto: ' + error.message);
+  return caminho;
 }
