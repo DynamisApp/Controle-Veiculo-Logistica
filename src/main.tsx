@@ -13,6 +13,7 @@ import { NovaSaida } from './pages/NovaSaida';
 import { Saida } from './pages/Saida';
 import { Saidas } from './pages/Saidas';
 import { Autorizar } from './pages/Autorizar';
+import { Checklist } from './pages/Checklist';
 
 function App() {
   const { carregando, usuario } = useAuth();
@@ -45,6 +46,7 @@ function App() {
         <Route path="saidas" element={<Saidas />} />
         <Route path="nova-saida" element={<NovaSaida />} />
         <Route path="saida/:id" element={<Saida />} />
+        <Route path="saida/:id/checklist/:tipo" element={<Checklist />} />
         <Route path="manutencao" element={<Manutencao />} />
         <Route path="conta" element={<Conta />} />
         <Route path="*" element={<Navigate to="/" replace />} />
