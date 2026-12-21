@@ -20,6 +20,9 @@ import { Caso } from './pages/Caso';
 import { NovaMulta } from './pages/NovaMulta';
 import { Documento } from './pages/Documento';
 import { Relatorio } from './pages/Relatorio';
+import { AssinarRemoto } from './pages/AssinarRemoto';
+import { Usuarios } from './pages/Usuarios';
+import { ChecklistItens } from './pages/ChecklistItens';
 
 function App() {
   const { carregando, usuario } = useAuth();
@@ -33,10 +36,11 @@ function App() {
       </div>
     );
   }
-  if (location.pathname.startsWith('/autorizar/')) {
+  if (location.pathname.startsWith('/autorizar/') || location.pathname.startsWith('/assinar/')) {
     return (
       <Routes>
         <Route path="/autorizar/:token" element={<Autorizar />} />
+        <Route path="/assinar/:token" element={<AssinarRemoto />} />
       </Routes>
     );
   }
@@ -60,6 +64,8 @@ function App() {
         <Route path="caso/:tipo/:id" element={<Caso />} />
         <Route path="multas/nova" element={<NovaMulta />} />
         <Route path="relatorio" element={<Relatorio />} />
+        <Route path="usuarios" element={<Usuarios />} />
+        <Route path="checklist-itens" element={<ChecklistItens />} />
         <Route path="conta" element={<Conta />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
