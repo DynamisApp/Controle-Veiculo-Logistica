@@ -15,6 +15,11 @@ import { Saidas } from './pages/Saidas';
 import { Autorizar } from './pages/Autorizar';
 import { Checklist } from './pages/Checklist';
 import { RegistrarManutencao } from './pages/RegistrarManutencao';
+import { Ocorrencias } from './pages/Ocorrencias';
+import { Caso } from './pages/Caso';
+import { NovaMulta } from './pages/NovaMulta';
+import { Documento } from './pages/Documento';
+import { Relatorio } from './pages/Relatorio';
 
 function App() {
   const { carregando, usuario } = useAuth();
@@ -42,6 +47,7 @@ function App() {
 
   return (
     <Routes>
+      <Route path="documento/:tipo/:id" element={<Documento />} />
       <Route element={<Layout />}>
         <Route index element={<Inicio />} />
         <Route path="saidas" element={<Saidas />} />
@@ -50,6 +56,10 @@ function App() {
         <Route path="saida/:id/checklist/:tipo" element={<Checklist />} />
         <Route path="manutencao" element={<Manutencao />} />
         <Route path="manutencao/registrar" element={<RegistrarManutencao />} />
+        <Route path="ocorrencias" element={<Ocorrencias />} />
+        <Route path="caso/:tipo/:id" element={<Caso />} />
+        <Route path="multas/nova" element={<NovaMulta />} />
+        <Route path="relatorio" element={<Relatorio />} />
         <Route path="conta" element={<Conta />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
