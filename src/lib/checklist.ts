@@ -88,3 +88,11 @@ export async function enviarAnexoManutencao(veiculoId: string, arquivo: File) {
   if (error) throw new Error('Não foi possível enviar a foto: ' + error.message);
   return caminho;
 }
+
+export async function enviarAnexo(pasta: string, arquivo: File) {
+  const blob = await comprimir(arquivo);
+  const caminho = `${pasta}/${Date.now()}.jpg`;
+  const { error } = await supabase.storage.from('fotos').upload(caminho, blob, { contentType: 'image/jpeg' });
+  if (error) throw new Error('Não foi possível enviar a foto: ' + error.message);
+  return caminho;
+}
