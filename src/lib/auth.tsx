@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 
-export type Perfil = 'gerente' | 'supervisor' | 'guardiao' | 'motorista';
+export type Perfil = 'gerente' | 'supervisor' | 'guardiao' | 'motorista' | 'administrador';
 
 export type Usuario = {
   id: string;
@@ -97,7 +97,13 @@ export const nomePerfil: Record<Perfil, string> = {
   supervisor: 'Supervisor',
   guardiao: 'Guardião da Chave',
   motorista: 'Motorista',
+  administrador: 'Administrador',
 };
+
+/** Pode cadastrar usuários e editar os itens do checklist. */
+export function ehAdministrador(u: Usuario | null) {
+  return !!u && u.perfis.some((p) => p === 'gerente' || p === 'supervisor' || p === 'administrador');
+}
 
 export function ehGestor(u: Usuario | null) {
   return !!u && u.perfis.some((p) => p === 'gerente' || p === 'supervisor');
