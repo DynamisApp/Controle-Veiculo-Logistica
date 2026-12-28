@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ArrowDown, ArrowLeft, ArrowUp, Camera, Pencil, Plus } from 'lucide-react';
 import { supabase, chamar } from '../lib/supabase';
-import { ehGestor, useAuth } from '../lib/auth';
+import { ehAdministrador, useAuth } from '../lib/auth';
 import { nomeGrupo, type Grupo, type ItemModelo } from '../lib/checklist';
 import { Cartao } from '../components/Layout';
 import { Folha, campo, rotulo } from '../components/Folha';
@@ -25,7 +25,7 @@ export function ChecklistItens() {
   }, []);
   useEffect(() => { carregar(); }, [carregar]);
 
-  if (!ehGestor(usuario)) return <p className="pt-8 text-center text-neutral-600">Somente Supervisor ou Gerente altera o checklist.</p>;
+  if (!ehAdministrador(usuario)) return <p className="pt-8 text-center text-neutral-600">Somente Supervisor, Gerente ou Administrador altera o checklist.</p>;
 
   const mover = async (id: string, cima: boolean) => {
     setMovendo(true);

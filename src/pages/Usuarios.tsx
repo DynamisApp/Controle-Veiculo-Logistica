@@ -2,23 +2,25 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ArrowLeft, KeyRound, Pencil, Plus, Search, UserCheck, UserX } from 'lucide-react';
 import { chamar } from '../lib/supabase';
-import { ehGerente, ehGestor, nomePerfil, useAuth, type Perfil } from '../lib/auth';
+import { ehAdministrador, ehGerente, nomePerfil, useAuth, type Perfil } from '../lib/auth';
 import { carregarPessoas, telefoneBonito, type Pessoa } from '../lib/saidas';
 import { Cartao } from '../components/Layout';
 import { Folha, campo, rotulo } from '../components/Folha';
 
-const PERFIS: Perfil[] = ['gerente', 'supervisor', 'guardiao', 'motorista'];
+const PERFIS: Perfil[] = ['gerente', 'supervisor', 'guardiao', 'motorista', 'administrador'];
 const ajuda: Record<Perfil, string> = {
   gerente: 'Decide tudo, inclusive abonos',
   supervisor: 'Autoriza saídas, valida manutenção, decide descontos',
   guardiao: 'Entrega e recebe a chave, registra multas e manutenção',
   motorista: 'Pode conduzir o veículo (assina com PIN)',
+  administrador: 'Cadastra usuários e edita o checklist. Marque junto com outra função',
 };
 
 export function Usuarios() {
   const navegar = useNavigate();
   const { usuario } = useAuth();
   const gerente = ehGerente(usuario);
+  const darAdmin = gerente || !!usuario?.perfis.includes('administrador');
   const [lista, setLista] = useState<Pessoa[]>([]);
   const [busca, setBusca] = useState('');
   const [verInativos, setVerInativos] = useState(false);
@@ -38,7 +40,7 @@ export function Usuarios() {
         - PERFIS.indexOf(b.perfis.find((x) => x !== 'motorista') ?? 'motorista') || a.nome.localeCompare(b.nome));
   }, [lista, busca, verInativos]);
 
-  if (!ehGestor(usuario)) return <p className="pt-8 text-center text-neutral-600">Somente Supervisor ou Gerente cadastra usuários.</p>;
+  if (!ehAdministrador(usuario)) return <p className="pt-8 text-center text-neutral-600">Somente Supervisor, Gerente ou Administrador cadastra usuários.</p>;
 
   const podeMexer = (p: Pessoa) => (gerente || !p.perfis.includes('gerente'));
   const acessaApp = (p: Pessoa) => p.perfis.some((x) => x !== 'motorista');
@@ -117,7 +119,7 @@ export function Usuarios() {
       {filtrada.length === 0 && <p className="py-6 text-center text-neutral-500">Ninguém encontrado.</p>}
 
       {editando && (
-        <EditarUsuario pessoa={editando === 'novo' ? null : editando} gerente={gerente}
+        <EditarUsuario pessoa={editando === 'novo' ? null : editando} gerente={gerente} darAdmin={darAdmin}
           onFechar={() => setEditando(null)}
           onSalvo={(nome) => { setEditando(null); setAviso({ ok: true, texto: `${nome} salvo.` }); carregar(); }} />
       )}
@@ -141,8 +143,8 @@ export function Usuarios() {
   );
 }
 
-function EditarUsuario({ pessoa, gerente, onFechar, onSalvo }: {
-  pessoa: Pessoa | null; gerente: boolean; onFechar: () => void; onSalvo: (nome: string) => void;
+function EditarUsuario({ pessoa, gerente, darAdmin, onFechar, onSalvo }: {
+  pessoa: Pessoa | null; gerente: boolean; darAdmin: boolean; onFechar: () => void; onSalvo: (nome: string) => void;
 }) {
   const [nome, setNome] = useState(pessoa?.nome ?? '');
   const [matricula, setMatricula] = useState(pessoa?.matricula ?? '');
@@ -178,7 +180,7 @@ function EditarUsuario({ pessoa, gerente, onFechar, onSalvo }: {
           <p className={rotulo}>Funções</p>
           <div className="flex flex-col gap-2">
             {PERFIS.map((p) => {
-              const bloqueado = p === 'gerente' && !gerente;
+              const bloqueado = (p === 'gerente' && !gerente) || (p === 'administrador' && !darAdmin);
               const on = perfis.includes(p);
               return (
                 <button key={p} type="button" disabled={bloqueado} onClick={() => alternar(p)} aria-pressed={on}
