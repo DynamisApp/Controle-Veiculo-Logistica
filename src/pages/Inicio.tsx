@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { AlertTriangle, CarFront, ChevronRight, Clock, Plus, ShieldAlert, Wrench } from 'lucide-react';
+import { AlertTriangle, CarFront, ChevronRight, Clock, Plus, ShieldAlert, UserPlus, Wrench } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { useAuth, ehGestor } from '../lib/auth';
+import { useAuth, ehGestor, ehAdministrador } from '../lib/auth';
 import type { Viagem } from '../lib/saidas';
 import { Cartao } from '../components/Layout';
 import { LogoCosampa, SETOR } from '../components/Marca';
@@ -43,6 +43,7 @@ export function Inicio() {
   const [erro, setErro] = useState('');
   const [pendentes, setPendentes] = useState<Viagem[]>([]);
   const [casos, setCasos] = useState({ avarias: 0, multas: 0 });
+  const [cadastros, setCadastros] = useState(0);
   const [servicosPendentes, setServicosPendentes] = useState<{ servico_id: string; data: string; descricao: string; registrado_por: string | null }[]>([]);
 
   const carregar = async () => {
@@ -56,6 +57,10 @@ export function Inicio() {
       supabase.from('multas').select('id', { count: 'exact', head: true }).in('status', ['aberta', 'em_apuracao']),
     ]);
     setCasos({ avarias: ca.count ?? 0, multas: cm.count ?? 0 });
+    if (ehAdministrador(usuario)) {
+      const pc = await supabase.rpc('pedidos_cadastro_pendentes');
+      setCadastros(Array.isArray(pc.data) ? pc.data.length : 0);
+    }
     setServicosPendentes(sp.data ?? []);
     setPendentes((p.data ?? []) as Viagem[]);
     if (v.error) setErro(v.error.message);
@@ -110,6 +115,20 @@ export function Inicio() {
             </Link>
           ))}
         </Cartao>
+      )}
+
+      {cadastros > 0 && (
+        <Link to="/usuarios" className="block">
+          <Cartao className="flex items-center gap-3 border-l-4 border-cs-azul">
+            <UserPlus className="h-6 w-6 shrink-0 text-cs-azul" />
+            <span className="flex-1">
+              <strong>{cadastros} {cadastros === 1 ? 'Cadastro Aguardando' : 'Cadastros Aguardando'} Aprovação</strong>
+              <br />
+              <span className="text-sm text-neutral-500">Pedidos feitos pelo link do WhatsApp</span>
+            </span>
+            <ChevronRight className="h-5 w-5 text-neutral-400" />
+          </Cartao>
+        </Link>
       )}
 
       {casos.avarias + casos.multas > 0 && (
