@@ -23,6 +23,7 @@ import { Relatorio } from './pages/Relatorio';
 import { AssinarRemoto } from './pages/AssinarRemoto';
 import { Usuarios } from './pages/Usuarios';
 import { ChecklistItens } from './pages/ChecklistItens';
+import { Cadastro } from './pages/Cadastro';
 
 function App() {
   const { carregando, usuario } = useAuth();
@@ -36,11 +37,12 @@ function App() {
       </div>
     );
   }
-  if (location.pathname.startsWith('/autorizar/') || location.pathname.startsWith('/assinar/')) {
+  if (location.pathname.startsWith('/autorizar/') || location.pathname.startsWith('/assinar/') || location.pathname.startsWith('/cadastro/')) {
     return (
       <Routes>
         <Route path="/autorizar/:token" element={<Autorizar />} />
         <Route path="/assinar/:token" element={<AssinarRemoto />} />
+        <Route path="/cadastro/:token" element={<Cadastro />} />
       </Routes>
     );
   }
